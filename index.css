@@ -295,6 +295,7 @@ h1 span {
     aspect-ratio: 4/5;
     border-radius: 1rem;
     overflow: hidden;
+    filter: drop-shadow(0 15px 12px rgba(0, 0, 0, 0.16));
     box-shadow: 0, 30px, 80px, -25px rgba(27, 111, 191, 0.35);
 }
 img {
@@ -334,10 +335,12 @@ img {
     border: 1px solid oklch(0.985 0.008 85 / 30%);
     width: 2.5rem;
     height: 2.5rem;
-    color: var(--ink);
+    color: var(--cream);
 }
 .hero-img-descriptor span:hover {
     background: var(--cream);
+    color: var(--ink);
+
 }
 .hero-img-descriptor span > i {
     width: 1rem;
@@ -679,11 +682,22 @@ h3 {
 /* FOOTER */
 
 footer {
-    background-color: var(--ink);
+    background: var(--ink);
     color: var(--cream);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
     padding-top: 5rem;
     padding-bottom: 3rem;
     border-top: 2px solid oklch(0.985 0.008 85 / 10%);
+}
+footer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/files/dark-logo_nobg.png") center / contain no-repeat;
+    filter: blur(1px);
 }
 .footer-container {
     max-width: 80rem;
@@ -724,20 +738,29 @@ footer {
     color: var(--magenta);
     letter-spacing: 0.3em;
     margin-bottom: 1.25rem;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: var(--magenta);
 }
 .social-links ul {
     list-style: none;
     margin-top: .75rem;
-    font-size: 0.875rem;
+    font-size: 1rem;
     line-height: 1.25rem;
 }
 .social-links ul > li > a {
     display: inline-flex;
     align-items: center;
     gap: .5rem;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: var(--cream);
 }
 .social-links ul > li > a:hover {
-    color: var(--cobalt);
+    color: var(--magenta);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: var(--magenta);
 }
 
 .social-links ul > li > a > i {
@@ -757,16 +780,6 @@ footer {
     font-size: .875rem;
     line-height: 1.25rem;
     color: oklch(0.985 0.008 85 / 70%); /*cream/70*/
-}
-
-.logo {
-    width: 8rem;
-    height: 8rem;
-    position: relative;
-    aspect-ratio: square;
-    border-radius: 1rem;
-    overflow: hidden;
-    box-shadow: 0, 30px, 80px, -25px rgba(27, 111, 191, 0.35);
 }
 
 .footer-end {
@@ -813,6 +826,22 @@ footer {
     .nav-links {
         display: flex;
         gap: 2rem;
+    }
+    /*hero*/
+
+    .hero-container {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .hero-funnel {
+        grid-column: span 7/ span 7;
+
+    }
+    h1 {
+        font-size: 6rem;
+        line-height: 1;
+    }
+    .hero-img-container {
+        grid-column: span 5/ span 5;
     }
 
     /*hero*/
