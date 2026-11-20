@@ -1,0 +1,13 @@
+/* ==========================================================================
+   RESPONSIVE EXTRAS: short landscape screens (mobile landscape 480x320 and
+   similar). Loaded last so it can tighten the shared tokens.
+   ========================================================================== */
+
+@media (orientation: landscape) and (max-height: 520px) {
+    :root { --header-h: 3.25rem; --section-y: 2.5rem; }
+    .hero { padding-top: var(--s-4); }
+    .hero-visual { width: min(100%, 14rem); }
+    .page-hero { padding-block: var(--s-4); }
+    .wa-panel { max-height: calc(100dvh - 5.5rem); }
+    .wa-panel textarea { min-height: 5rem; }
+}

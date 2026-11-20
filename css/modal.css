@@ -1,0 +1,235 @@
+/* ==========================================================================
+   CAKE MODAL (native <dialog>). Mobile first.
+   Phone: bottom sheet | 768+: centred card | short landscape: image beside text.
+   Image always sits on top (except short landscape, where height is scarce).
+   ========================================================================== */
+
+.cake-modal {
+  position: fixed;
+  width: 100%;
+  max-width: none;
+  max-height: 92dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.cake-modal[open] {
+  display: flex;
+  flex-direction: column;
+  animation: sheet-up var(--dur-base) var(--ease);
+}
+.cake-modal::backdrop {
+  background: color-mix(in oklch, var(--ink) 58%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: fade-in var(--dur-base);
+}
+
+.cake-modal-close {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--paper) 92%, transparent);
+  color: var(--ink);
+  box-shadow: 0 6px 18px -6px color-mix(in oklch, var(--ink) 45%, transparent);
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast),
+    transform var(--dur-base) var(--ease);
+}
+.cake-modal-close:hover {
+  background: var(--ink);
+  color: var(--cream);
+  transform: rotate(90deg);
+}
+
+.cake-modal-media {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 46dvh;
+  overflow: hidden;
+  background: #fdfaf3;
+}
+.cake-modal-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cake-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-5) var(--gutter)
+    calc(var(--s-5) + env(safe-area-inset-bottom));
+}
+.cake-modal-tag {
+  margin-bottom: var(--s-2);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--magenta-deep);
+}
+.cake-modal h2 {
+  font-size: calc(var(--fs-h3) * 1.2);
+  font-style: italic;
+  line-height: 1.05;
+  margin-bottom: var(--s-3);
+}
+.cake-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-4);
+}
+.cake-modal-meta li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+}
+.cake-modal-meta li span {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+.cake-modal-desc {
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+.cake-modal-made {
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-small);
+  color: var(--text-soft);
+}
+.cake-modal .btn {
+  width: 100%;
+  margin-top: var(--s-5);
+}
+
+/* Gallery thumbnails are buttons */
+.shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+  text-align: left;
+}
+.shot::after {
+  content: "";
+  position: absolute;
+  right: var(--s-2);
+  bottom: var(--s-2);
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 0.75rem 1.5px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center / 1.5px 0.75rem no-repeat,
+    color-mix(in oklch, var(--paper) 90%, transparent);
+  transition: transform var(--dur-base) var(--ease);
+}
+.shot:hover::after,
+.shot:focus-visible::after {
+  transform: scale(1.12) rotate(90deg);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.97);
+  }
+}
+
+@media (min-width: 600px) {
+  .cake-modal .btn {
+    width: auto;
+  }
+}
+@media (min-width: 768px) {
+  .cake-modal {
+    margin: auto;
+    max-width: 34rem;
+    max-height: 90dvh;
+    border-radius: var(--r-lg);
+  }
+  .cake-modal[open] {
+    animation: pop-in var(--dur-base) var(--ease);
+  }
+  .cake-modal-body {
+    padding: var(--s-6);
+  }
+}
+@media (min-width: 1024px) {
+  .cake-modal {
+    max-width: 36rem;
+  }
+  .cake-modal-media {
+    max-height: 52dvh;
+  }
+}
+@media (min-width: 1200px) {
+  .cake-modal {
+    max-width: 38rem;
+  }
+}
+
+/* Short landscape screens (480x320 and similar): image beside the text */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cake-modal {
+    margin: auto;
+    max-width: min(42rem, 94vw);
+    max-height: 94dvh;
+    border-radius: var(--r-lg);
+  }
+  .cake-modal[open] {
+    flex-direction: row;
+    animation: pop-in var(--dur-base) var(--ease);
+  }
+  .cake-modal-media {
+    width: 42%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+  .cake-modal-body {
+    padding: var(--s-4);
+  }
+  .cake-modal-tag {
+    padding-right: 3rem;
+  }
+  .cake-modal h2 {
+    font-size: 1.5rem;
+  }
+  .cake-modal .btn {
+    width: 100%;
+    margin-top: var(--s-3);
+  }
+}

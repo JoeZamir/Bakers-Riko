@@ -1,0 +1,13 @@
+{
+  "name": "bakers-riko-site",
+  "private": true,
+  "description": "Plain HTML/CSS/JS site. Node is only needed for the image optimiser.",
+  "scripts": {
+    "images": "node scripts/optimize-images.mjs",
+    "images:dry": "node scripts/optimize-images.mjs --dry-run",
+    "site": "node scripts/build-site.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
+  }
+}
