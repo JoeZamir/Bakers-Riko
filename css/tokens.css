@@ -1,23 +1,23 @@
 /* ==========================================================================
-   DESIGN TOKENS
-   The only file that holds raw values. Everything else uses var(--token).
+  DESIGN TOKENS
+  The only file that holds raw values. Everything else uses var(--token).
 
-   MOBILE FIRST. Base values target 320px wide phones; each breakpoint below
-   only overrides what changes. CSS cannot read variables inside media
-   queries, so these literals are used everywhere:
+  MOBILE FIRST. Base values target 320px wide phones; each breakpoint below
+  only overrides what changes. CSS cannot read variables inside media
+  queries, so these literals are used everywhere:
 
-     base   320px  Mobile portrait          (320x480)
-     480px         Mobile landscape         (480x320)
-     600px         Small tablet portrait    (600x800)
-     768px         Tablet portrait          (768x1024)  Small tablet landscape (800x600)
-     1024px        Tablet landscape         (1024x768)  small laptops
-     1200px        Desktop and larger
+    base   320px  Mobile portrait          (320x480)
+    480px         Mobile landscape         (480x320)
+    600px         Small tablet portrait    (600x800)
+    768px         Tablet portrait          (768x1024)  Small tablet landscape (800x600)
+    1024px        Tablet landscape         (1024x768)  small laptops
+    1200px        Desktop and larger
 
    Card grid columns (gallery, categories): 1 base, 2 at 600, 3 at 768, 4 at 1200.
    ========================================================================== */
 
 :root {
-  /* Brand palette (from the Bakers Riko logo) */
+  /* Brand palette */
   --cream: oklch(0.985 0.008 85);
   --magenta: oklch(0.578 0.215 357);
   --magenta-deep: oklch(0.5 0.2 357); /* small text on light grounds, 6.4:1 */
