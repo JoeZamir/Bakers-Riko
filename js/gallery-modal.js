@@ -124,14 +124,26 @@
     state = "opening";
     origin = shot;
 
-    // 1. Read tile geometry BEFORE mutating classes or opening the dialog
     const thumb = tileImage();
+
+    // 1. If a lazy thumbnail hasn't finished loading yet, wait for it so the ghost isn't blank
+    if (thumb && !thumb.complete) {
+      try {
+        await thumb.decode();
+      } catch {
+        /* proceed with fallback */
+      }
+      if (state !== "opening") return;
+    }
+
     const thumbSrc = thumb ? thumb.currentSrc || thumb.src : "";
+
+    // 2. Lock page scroll FIRST so desktop scrollbar removal shifts the grid before we measure
+    document.body.classList.add("is-locked");
     const from = thumb ? thumb.getBoundingClientRect() : null;
 
-    // 2. Populate content and open modal immediately
+    // 3. Populate content and open modal
     fill(shot, thumbSrc);
-    document.body.classList.add("is-locked");
     dialog.classList.add("is-opening");
     dialog.showModal();
     panel.scrollTop = 0;
@@ -139,7 +151,7 @@
 
     const to = img.getBoundingClientRect();
 
-    // Fallback if reduced motion or either image has no layout dimensions yet
+    // Fallback if reduced motion or either image has no layout dimensions
     if (reduced.matches || !from || !from.width || !to.width) {
       cleanupFlight();
       dialog.classList.add("is-shown");
@@ -147,7 +159,7 @@
       return;
     }
 
-    // 3. Launch flight immediately on next frame (CSS .is-opening hides .cake-modal-media img)
+    // 4. Launch flight immediately on next frame
     ghost = makeGhost(thumbSrc, to);
     thumb.style.visibility = "hidden";
 
