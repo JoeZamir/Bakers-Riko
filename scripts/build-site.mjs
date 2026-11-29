@@ -1,149 +1,346 @@
-/* Rewrites the repeated, data-driven parts of the HTML from scripts/site-data.mjs:
-     - the header and menu on every page
-     - the filter chips and cake groups on gallery.html
-     - the category cards and hero photo on index.html
-   Run: npm run site   (no dependencies). Everything else in the pages is left alone. */
-import { readFile, writeFile } from 'node:fs/promises';
+/* Rewrites the repeated, data-driven parts of the site from scripts/site-data.mjs. Run: npm run site (plain Node, no install).
+     - header (menu + branch switcher), breadcrumb bar, footer, head tags and core scripts on every page
+     - filter chips and cake groups on gallery.html; category cards, hero photo and reviews on index.html; reviews on about.html
+     - the branch landing pages nakuru/index.html and nyeri/index.html (derived from index.html)
+     - js/branch-config.js, sitemap.xml, robots.txt
+   Everything else in the pages is left alone. */
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CATEGORIES, PHOTOS, HERO_PHOTO } from './site-data.mjs';
+import { visibleCategories, PHOTOS, HERO_PHOTO, REVIEWS, BRANCHES, SITE_URL } from './site-data.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (f) => readFile(path.join(ROOT, f), 'utf8');
+const write = async (f, s) => { await mkdir(path.dirname(path.join(ROOT, f)), { recursive: true }); await writeFile(path.join(ROOT, f), s); };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const IMG = 'assets/images/gallery/';
+const BRAND = 'assets/images/brand/';
 const MADE = 'Quality ingredients, baked fresh to order.';
-
+const WA_ICON = await read('scripts/partials/whatsapp-icon.html');
+const FOLLOW = await read('scripts/partials/follow.html');
 const icon = (d) => `<svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const CHEV = icon('M6 9l6 6 6-6');
+const waLink = (branch, text) => `https://wa.me/${BRANCHES[branch].whatsappNumber}?text=${encodeURIComponent(text)}`;
 
-/* ---------- header ---------- */
-const toggle = (id, label) =>
-    `<button class="sub-toggle" type="button" aria-expanded="false" aria-controls="${id}" aria-label="${label}">${CHEV}</button>`;
+/* Pages. `prefix` turns the repeated markup's links into ../ (branch pages) or / (404, which Netlify serves at any depth). */
+const PAGES = [
+    { file: 'index.html', key: 'index', url: '/', trail: [], scripts: [] },
+    { file: 'gallery.html', key: 'gallery', url: '/gallery', trail: [{ label: 'Gallery', href: 'gallery.html' }], scripts: ['filter', 'see-more', 'gallery-modal'] },
+    { file: 'about.html', key: 'about', url: '/about', trail: [{ label: 'About', href: 'about.html' }], scripts: [] },
+    { file: 'blog.html', key: 'blog', url: '/blog', trail: [{ label: 'Blog', href: 'blog.html' }], scripts: ['filter'] },
+    { file: 'contact.html', key: 'contact', url: '/contact', trail: [{ label: 'Contact', href: 'contact.html' }], scripts: ['select', 'order-form'] },
+    { file: 'privacy.html', key: 'privacy', url: '/privacy', trail: [{ label: 'Privacy policy', href: 'privacy.html' }], scripts: [] },
+    { file: 'terms.html', key: 'terms', url: '/terms', trail: [{ label: 'Terms and conditions', href: 'terms.html' }], scripts: [] },
+    { file: '404.html', key: '404', prefix: '/', noindex: true, trail: [{ label: 'Page not found' }], scripts: [] },
+];
+const BRANCH_PAGES = ['nakuru', 'nyeri'].map((b) => ({ file: `${b}/index.html`, key: b, branch: b, url: `/${b}/`, prefix: '../', trail: [{ label: `${BRANCHES[b].name} branch`, href: `${b}/` }], scripts: [] }));
 
-const galleryItem = (c) => c.subs.length === 0
-    ? `<li><a href="gallery.html#${c.id}">${c.label}</a></li>`
+/* ---------- header, crumbs, footer ---------- */
+const toggle = (id, label, extra = '') =>
+    `<button class="sub-toggle${extra}" type="button" aria-expanded="false" aria-controls="${id}" aria-label="${label}">${CHEV}</button>`;
+
+const categoryItem = (c, P) => c.subs.length === 0
+    ? `<li><a href="${P}gallery.html#${c.id}">${c.label}</a></li>`
     : `<li class="sub-parent">
-                                    <div class="nav-row"><a href="gallery.html#${c.id}">${c.label}</a>${toggle(`flyout-${c.id}`, `${c.label} groups`).replace('class="sub-toggle"', 'class="sub-toggle sub-toggle--nested"')}</div>
+                                    <div class="nav-row"><a href="${P}gallery.html#${c.id}">${c.label}</a>${toggle(`flyout-${c.id}`, `${c.label} groups`, ' sub-toggle--nested')}</div>
                                     <ul class="sub-flyout" id="flyout-${c.id}">
-${c.subs.map((s) => `                                        <li><a href="gallery.html#${c.id}-${s.id}">${s.label}</a></li>`).join('\n')}
+${c.subs.map((s) => `                                        <li><a href="${P}gallery.html#${c.id}-${s.id}">${s.label}</a></li>`).join('\n')}
                                     </ul>
                                 </li>`;
 
-const headerHTML = (page) => {
-    const cur = (name) => (page === name ? ' aria-current="page"' : '');
+const headerHTML = (page, P) => {
+    const cur = (name) => (page.key === name ? ' aria-current="page"' : '');
+    const switchLink = (b) => `<a href="${P}${b}/" data-branch-pick="${b}" aria-current="false">${BRANCHES[b].name}</a>`;
     return `<header class="site-header">
         <div class="container header-inner">
-            <a class="brand" href="index.html" aria-label="Bakers Riko, home"><span class="brand-bakers">Bakers</span><span class="brand-riko">Riko</span></a>
-            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span>Menu</span>${icon('M4 8h16M4 16h16')}</button>
+            <a class="brand" href="${P}index.html" aria-label="Bakers Riko, home"><img class="brand-logo" src="${P}${BRAND}logo-144.webp" srcset="${[96, 144, 192, 288].map((w) => `${P}${BRAND}logo-${w}.webp ${w}w`).join(', ')}" sizes="(min-width: 1440px) 5.5rem, 4.5rem" alt="Bakers Riko" width="700" height="528"></a>
+            <div class="branch-switch" role="group" aria-label="Choose your branch">${switchLink('nakuru')}${switchLink('nyeri')}</div>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span>Menu</span>${icon('M4 8h16M4 16h16')}</button>
             <nav id="site-nav" class="site-nav" aria-label="Main">
                 <ul class="nav-list">
-                    <li><div class="nav-row"><a class="nav-link" href="index.html"${cur('index')}>Home</a></div></li>
+                    <li><div class="nav-row"><a class="nav-link" href="${P}index.html"${cur('index')}>Home</a></div></li>
                     <li class="has-sub">
-                        <div class="nav-row"><a class="nav-link" href="gallery.html"${cur('gallery')}>Gallery</a>${toggle('sub-gallery', 'Gallery categories')}</div>
+                        <div class="nav-row"><a class="nav-link" href="${P}gallery.html"${cur('gallery')}>Gallery</a>${toggle('sub-gallery', 'Gallery categories')}</div>
                         <ul class="sub-list" id="sub-gallery">
-                            <li><a href="gallery.html#all">All work</a></li>
-                            ${CATEGORIES.map(galleryItem).join('\n                            ')}
+                            <li><a href="${P}gallery.html#all">All work</a></li>
+                            ${visibleCategories().map((c) => categoryItem(c, P)).join('\n                            ')}
                         </ul>
                     </li>
-                    <li><div class="nav-row"><a class="nav-link" href="about.html"${cur('about')}>About</a></div></li>
+                    <li><div class="nav-row"><a class="nav-link" href="${P}about.html"${cur('about')}>About</a></div></li>
                     <li class="has-sub">
-                        <div class="nav-row"><a class="nav-link" href="blog.html"${cur('blog')}>Blog</a>${toggle('sub-blog', 'Blog categories')}</div>
+                        <div class="nav-row"><a class="nav-link" href="${P}blog.html"${cur('blog')}>Blog</a>${toggle('sub-blog', 'Blog categories')}</div>
                         <ul class="sub-list" id="sub-blog">
-                            <li><a href="blog.html#recipes">Recipes</a></li>
-                            <li><a href="blog.html#tips">Baking tips</a></li>
+                            <li><a href="${P}blog.html#recipes">Recipes</a></li>
+                            <li><a href="${P}blog.html#tips">Baking tips</a></li>
                         </ul>
                     </li>
-                    <li><div class="nav-row"><a class="nav-link" href="contact.html"${cur('contact')}>Contact</a></div></li>
+                    <li><div class="nav-row"><a class="nav-link" href="${P}contact.html"${cur('contact')}>Contact</a></div></li>
                 </ul>
             </nav>
-            <a class="btn btn--primary header-cta" href="contact.html#order">Order a cake</a>
+            <a class="btn btn--primary header-cta" href="${P}contact.html#order">Order a cake</a>
         </div>
     </header>`;
 };
 
+const HOME_ICON = icon('M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5h4v5h4.5V10');
+const crumbsHTML = (page, P) => {
+    const trail = page.key === 'index' ? [{ label: 'Welcome' }] : page.trail;
+    const items = trail.map((t, i) => {
+        const last = i === trail.length - 1;
+        const inner = t.href ? `<a href="${P}${t.href}"${last ? ' aria-current="page"' : ''}>${t.label}</a>` : `<span aria-current="page">${t.label}</span>`;
+        return `<li>${inner}</li>`;
+    }).join('');
+    return `<!-- crumbs -->
+    <nav class="crumbs" aria-label="Breadcrumb"><div class="container crumbs-inner"><a class="crumbs-home" href="${P}index.html" aria-label="Home">${HOME_ICON}</a><ol class="crumbs-list">${items}</ol></div></nav>
+    <!-- /crumbs -->`;
+};
+
+const WIDE_SRCSET = (P) => [480, 720, 960, 1280].map((w) => `${P}${BRAND}logo-wide-${w}.webp ${w}w`).join(', ');
+const DARK_SRCSET = (P) => [160, 240, 320, 480].map((w) => `${P}${BRAND}logo-dark-${w}.webp ${w}w`).join(', ');
+const footerHTML = (P) => `<footer class="site-footer scallop-top">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="${P}index.html" aria-label="Bakers Riko, home"><picture>
+                        <source media="(max-width: 767px)" srcset="${WIDE_SRCSET(P)}" sizes="calc(100vw - 2.5rem)">
+                        <img class="footer-logo" src="${P}${BRAND}logo-dark-320.webp" srcset="${DARK_SRCSET(P)}" sizes="(min-width: 1200px) 12.5rem, (min-width: 1024px) 11rem, 10rem" alt="Bakers Riko" width="700" height="528" loading="lazy">
+                    </picture></a>
+                    <div>
+                        <h2>Let's bake something <em>memorable</em> together.</h2>
+                        <p>Home bakery in Nakuru and Nyeri. Tell us your idea and we will make it real.</p>
+                    </div>
+                </div>
+                <div class="footer-col footer-col--contact">
+                    <h3>Visit or order</h3>
+                    <div class="branches">
+${Object.entries(BRANCHES).map(([id, b]) => `                        <div class="branch">
+                            <p class="branch-name">${b.name}${id === 'nakuru' ? ' <abbr class="branch-tag" title="Headquarters">HQ</abbr>' : ''}</p>
+                            <address>${b.areaShort}</address>
+                            <a href="${waLink(id, 'Hi Bakers Riko, I would like to order a cake.')}" target="_blank" rel="noopener noreferrer">${WA_ICON}${b.displayPhone}</a>
+                        </div>`).join('\n')}
+                    </div>
+                    <p class="footer-hours">${BRANCHES.nakuru.pickupHours}</p>
+                </div>
+                <div class="footer-col">
+                    <h3>Explore</h3>
+                    <ul>
+                        <li><a href="${P}gallery.html">Gallery</a></li>
+                        <li><a href="${P}about.html">About</a></li>
+                        <li><a href="${P}blog.html">Blog</a></li>
+                        <li><a href="${P}contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                ${FOLLOW}
+            </div>
+            <div class="footer-end">
+                <p>&copy; 2026 Bakers Riko. Pure oven love.</p>
+                <nav aria-label="Legal"><a href="${P}privacy.html">Privacy policy</a><a href="${P}terms.html">Terms and conditions</a></nav>
+            </div>
+        </div>
+    </footer>`;
+
 /* ---------- gallery ---------- */
-const SIZES = '(min-width: 1200px) 290px, (min-width: 768px) 30vw, (min-width: 400px) 46vw, 100vw';
-const srcset = (stem) => [480, 800, 980].map((w) => `${IMG}${stem}-${w}.webp ${w}w`).join(', ');
-
+const srcset = (stem, P = '') => [360, 480, 640, 800, 980].map((w) => `${P}${IMG}${stem}-${w}.webp ${w}w`).join(', ');
+const SIZES = '(min-width: 1200px) 290px, (min-width: 768px) 30vw, (min-width: 360px) 46vw, 100vw';
 const shot = (p, tag) => `
-                        <button class="shot" type="button" data-reveal data-tag="${esc(tag)}" data-title="${esc(p.title)}" data-flavour="" data-serves="" data-desc="${esc(p.desc)}" data-made="${MADE}" data-large="${IMG}${p.stem}-980.webp"><img src="${IMG}${p.stem}-800.webp" srcset="${srcset(p.stem)}" sizes="${SIZES}" alt="${esc(p.alt)}" width="980" height="1232" loading="lazy"></button>`;
-
+                        <button class="shot" type="button" data-tag="${esc(tag)}" data-title="${esc(p.title)}" data-flavour="" data-serves="" data-desc="${esc(p.desc)}" data-made="${MADE}" data-large="${IMG}${p.stem}-980.webp" data-srcset="${srcset(p.stem)}"><img src="${IMG}${p.stem}-800.webp" srcset="${srcset(p.stem)}" sizes="${SIZES}" alt="${esc(p.alt)}" width="980" height="1232" loading="lazy"></button>`;
 const shots = (items, tag) => `<div class="shots">${items.map((p) => shot(p, tag)).join('')}
                     </div>`;
 
 const groupHTML = (c) => {
-    const head = `<div class="group-head"><h2 data-reveal>${c.label}</h2><p data-reveal>${c.blurb}</p></div>`;
+    const head = `<div class="group-head"><h2>${c.label}</h2><p>${c.blurb}</p></div>`;
     const mine = PHOTOS.filter((p) => p.group === c.id);
     if (!c.subs.length) return `
-                <section class="group" id="${c.id}" data-group="${c.id}">
+                <section class="group" id="${c.id}" data-group="${c.id}" data-crumb="${c.label}">
                     ${head}
                     ${shots(mine, c.label)}
                 </section>`;
     const chips = [`<a class="chip" href="#${c.id}" data-sub-chip="${c.id}" aria-current="false">All ${c.label.toLowerCase()}</a>`,
         ...c.subs.map((s) => `<a class="chip" href="#${c.id}-${s.id}" data-sub-chip="${c.id}-${s.id}" aria-current="false">${s.label}</a>`)].join('\n                        ');
-    const subs = c.subs.map((s) => {
-        const items = mine.filter((p) => p.sub === s.id);
-        const body = items.length
-            ? shots(items, `${c.label}: ${s.label.toLowerCase()}`)
-            : `<p class="empty-note">Photos for this group are on the way. <a href="contact.html#order">Ask us about it</a>.</p>`;
-        return `
-                    <div class="subgroup" id="${c.id}-${s.id}" data-subgroup="${s.id}">
-                        <h3 data-reveal>${s.label}</h3>
-                        ${body}
-                    </div>`;
-    }).join('');
+    const subs = c.subs.map((s) => `
+                    <div class="subgroup" id="${c.id}-${s.id}" data-subgroup="${s.id}" data-crumb="${s.label}">
+                        <h3>${s.label}</h3>
+                        ${shots(mine.filter((p) => p.sub === s.id), `${c.label}: ${s.label.toLowerCase()}`)}
+                    </div>`).join('');
     return `
-                <section class="group" id="${c.id}" data-group="${c.id}">
+                <section class="group" id="${c.id}" data-group="${c.id}" data-crumb="${c.label}">
                     ${head}
                     <nav class="chips subchips" aria-label="${c.label} categories">
                         ${chips}
                     </nav>${subs}
                 </section>`;
 };
-
 const chipsHTML = () => `<nav class="chips" aria-label="Gallery categories">
                     <a class="chip" href="#all" data-filter-chip="all" aria-current="true">All</a>
-${CATEGORIES.map((c) => `                    <a class="chip" href="#${c.id}" data-filter-chip="${c.id}" aria-current="false">${c.label}</a>`).join('\n')}
+${visibleCategories().map((c) => `                    <a class="chip" href="#${c.id}" data-filter-chip="${c.id}" aria-current="false">${c.label}</a>`).join('\n')}
                 </nav>`;
 
-/* ---------- home ---------- */
-const cardsHTML = () => CATEGORIES.map((c, i) => `
-                    <a class="cat-card" href="gallery.html#${c.id}" data-reveal>
-                        <div class="arch"><img src="${IMG}${c.cover}-800.webp" srcset="${srcset(c.cover)}" sizes="(min-width: 1200px) 18vw, (min-width: 768px) 30vw, (min-width: 600px) 45vw, 20rem" alt="${esc(c.label)} cake by Bakers Riko" width="980" height="1232" loading="lazy"></div>
+/* ---------- home and reviews ---------- */
+const cardsHTML = () => visibleCategories().filter((c) => c.home).map((c, i) => `
+                    <a class="cat-card" href="gallery.html#${c.id}">
+                        <div class="arch"><img src="${IMG}${c.cover}-800.webp" srcset="${srcset(c.cover)}" sizes="(min-width: 1200px) 380px, (min-width: 768px) 30vw, (min-width: 480px) 45vw, min(20rem, calc(100vw - 2.5rem))" alt="${esc(c.label)} cake by Bakers Riko" width="980" height="1232" loading="lazy"></div>
                         <span class="cat-num">${String(i + 1).padStart(2, '0')}</span>
                         <h3>${c.label}</h3>
-                        <p>${c.home}</p>
+                        <p>${c.homeLine}</p>
                     </a>`).join('') + '\n                ';
-
+const HERO_SIZES = '(min-width: 1200px) 520px, (min-width: 768px) 42vw, (min-width: 600px) 24rem, (min-width: 480px) 20rem, 18rem';
 const heroHTML = () => `<div class="hero-visual hero-in" style="--i:2">
-                    <img class="hero-photo" src="${IMG}${HERO_PHOTO.stem}-800.webp" srcset="${srcset(HERO_PHOTO.stem)}" sizes="(min-width: 768px) 40vw, 20rem" alt="${esc(HERO_PHOTO.alt)}" width="980" height="1232" fetchpriority="high">
-                    <p class="hero-tag">Made to order</p>
+                    <img class="hero-photo" src="${IMG}${HERO_PHOTO.stem}-800.webp" srcset="${srcset(HERO_PHOTO.stem)}" sizes="${HERO_SIZES}" alt="${esc(HERO_PHOTO.alt)}" width="980" height="1232" fetchpriority="high">
                 </div>`;
+const reviewHTML = (r) => `
+                    <figure class="quote">
+                        <div class="stars" role="img" aria-label="5 out of 5 stars"></div>
+                        <blockquote>${esc(r.text).replace(/&quot;/g, '"')}</blockquote>
+                        <figcaption>${esc(r.name)}</figcaption>
+                    </figure>`;
+const reviewsHTML = (list) => list.map(reviewHTML).join('') + '\n                ';
 
-/* ---------- write ---------- */
+/* ---------- head, scripts ---------- */
+const FONT_PRELOADS = (P) => ['cormorant-garamond-latin-wght-normal', 'cormorant-garamond-latin-wght-italic', 'jost-latin-wght-normal']
+    .map((f) => `<link rel="preload" href="${P}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n    ');
+const HERO_PRELOAD = `<link rel="preload" as="image" href="${IMG}${HERO_PHOTO.stem}-800.webp" imagesrcset="${srcset(HERO_PHOTO.stem)}" imagesizes="${HERO_SIZES}" fetchpriority="high">`;
+const CORE = ['branch-config', 'location-manager', 'nav', 'breadcrumbs', 'whatsapp'];
+const scriptsHTML = (page, P) => `<!-- scripts -->
+    ${[...CORE, ...page.scripts].map((s) => `<script src="${P}js/${s}.js" defer></script>`).join('\n    ')}
+    <!-- /scripts -->`;
+
+/* ---------- helpers ---------- */
 const swap = (html, start, end, body) => {
     const re = new RegExp(`${start}[\\s\\S]*?${end}`);
     if (!re.test(html)) throw new Error(`marker not found: ${start}`);
     return html.replace(re, () => body);
 };
+const balancedDiv = (html, startRe) => {
+    const m = startRe.exec(html); if (!m) return null;
+    let depth = 0; const re = /<div\b|<\/div>/g; re.lastIndex = m.index;
+    for (let t; (t = re.exec(html));) { depth += t[0] === '</div>' ? -1 : 1; if (depth === 0) return html.slice(m.index, re.lastIndex); }
+    return null;
+};
+const setMeta = (html, attr, name, value) => {
+    const re = new RegExp(`<meta ${attr}="${name}"[^>]*>`);
+    const tag = `<meta ${attr}="${name}" content="${esc(value)}">`;
+    return re.test(html) ? html.replace(re, tag) : html.replace('</head>', `    ${tag}\n</head>`);
+};
+const setCanonical = (html, url) => {
+    const tag = `<link rel="canonical" href="${SITE_URL}${url}">`;
+    html = /<link rel="canonical"[^>]*>/.test(html) ? html.replace(/<link rel="canonical"[^>]*>/, tag) : html.replace('</head>', `    ${tag}\n</head>`);
+    return setMeta(html, 'property', 'og:url', `${SITE_URL}${url}`);
+};
+/* Turn project-relative links into ../ links, for the branch pages derived from index.html */
+const rebase = (html, P) => {
+    const fix = (u) => (/^(https?:|mailto:|tel:|#|\/|data:|javascript:)/.test(u) ? u : P + u);
+    return html
+        .replace(/\b(href|src|data-large|poster)="([^"]*)"/g, (_, a, v) => `${a}="${fix(v)}"`)
+        .replace(/\b(srcset|imagesrcset|data-srcset)="([^"]*)"/g, (_, a, v) => `${a}="${v.split(',').map((part) => { const [u, ...rest] = part.trim().split(/\s+/); return [fix(u), ...rest].join(' '); }).join(', ')}"`);
+};
 
-for (const page of ['index', 'gallery', 'about', 'blog', 'contact']) {
-    const file = path.join(ROOT, `${page}.html`);
-    let html = await readFile(file, 'utf8');
-    html = swap(html, '<header class="site-header">', '</header>', headerHTML(page));
+/* ---------- branch landing pages ---------- */
+const jsonLd = (id) => {
+    const b = BRANCHES[id];
+    return `<script type="application/ld+json">
+    ${JSON.stringify({
+        '@context': 'https://schema.org', '@type': 'Bakery', name: `Bakers Riko, ${b.name}`, url: `${SITE_URL}/${id}/`,
+        image: `${SITE_URL}/${IMG}${HERO_PHOTO.stem}-800.webp`, logo: `${SITE_URL}/${BRAND}logo-288.webp`,
+        description: `Custom homemade cakes, cupcakes and muffins in ${b.name}, Kenya. Baked with love and a pinch of magic.`,
+        telephone: `+${b.whatsappNumber}`,
+        address: { '@type': 'PostalAddress', streetAddress: b.areaShort, addressLocality: b.name, addressCountry: 'KE' },
+        geo: { '@type': 'GeoCoordinates', latitude: b.coords.lat, longitude: b.coords.lng },
+        areaServed: b.name, ...(b.till ? { paymentAccepted: 'M-Pesa Till' } : {}),
+        sameAs: ['https://facebook.com/bakersriko', 'https://tiktok.com/@bakersriko', 'https://youtube.com/@bakersriko', 'https://pinterest.com/bakersriko'],
+    }, null, 2).replace(/\n/g, '\n    ')}
+    </script>`;
+};
+const BRANCH_COPY = {
+    nakuru: {
+        title: 'Custom Cakes in Nakuru | Moist Birthday & Wedding Cakes – Bakers Riko',
+        desc: 'Order moist, not-too-sugary custom cakes in Nakuru. Pickup at Tumsifu near Mawanga. Birthday, wedding, bento & graduation cakes baked fresh by Bakers Riko.',
+        lead: 'Custom homemade cakes, cupcakes and muffins, baked with love and a pinch of magic. Pick up in Tumsifu, near Mawanga, from 8 am to 6 pm.',
+        about: 'Nakuru is our headquarters, led by head baker and owner Liz.',
+    },
+    nyeri: {
+        title: 'Custom Cakes in Nyeri | Moist Birthday & Wedding Cakes – Bakers Riko',
+        desc: 'Order moist, not-too-sugary custom cakes in Nyeri. Pickup at Old Batian, Nyeri. Birthday, wedding, bento & graduation cakes baked fresh by Bakers Riko.',
+        lead: 'Custom homemade cakes, cupcakes and muffins, baked with love and a pinch of magic. Pick up at Old Batian, Nyeri, from 8 am to 6 pm.',
+        about: 'Nyeri is run by owner and head baker Stella Nyokabi.',
+    },
+};
+const branchVisit = (id) => {
+    const b = BRANCHES[id], c = BRANCH_COPY[id];
+    return `<!-- branch-visit -->
+        <section class="section section--paper" id="visit" data-crumb="Visit us">
+            <div class="container branch-visit">
+                <div>
+                    <h2>Order and pick up in <em>${b.name}</em></h2>
+                    <p class="lead">${c.about} Send us your idea, a photo and your date, and we will reply with a price and a time.</p>
+                    <a class="btn btn--primary" href="${waLink(id, `Hi Bakers Riko ${b.name}, I would like to order a cake.`)}" target="_blank" rel="noopener noreferrer" data-branch-whatsapp="${id}">${WA_ICON}Order from ${b.name}</a>
+                </div>
+                <dl class="info-list">
+                    <div class="info-row"><dt>Pickup address</dt><dd>${b.area}</dd></div>
+                    <div class="info-row"><dt>Opening hours</dt><dd>${b.pickupHours}</dd></div>
+                    <div class="info-row"><dt>WhatsApp</dt><dd><a href="${waLink(id, 'Hi Bakers Riko, I would like to order a cake.')}" target="_blank" rel="noopener noreferrer">${b.displayPhone}</a></dd></div>
+                    <div class="info-row"><dt>Payment</dt><dd>${b.paymentInfo}</dd></div>
+                </dl>
+            </div>
+        </section>
+        <!-- /branch-visit -->`;
+};
+const deriveBranch = (indexHtml, id) => {
+    const c = BRANCH_COPY[id], P = '../';
+    let h = indexHtml.replace(/<html lang="en"[^>]*>/, `<html lang="en" data-branch="${id}">`);
+    h = h.replace(/<title>[^<]*<\/title>/, `<title>${c.title}</title>`);
+    h = setMeta(h, 'name', 'description', c.desc);
+    h = setMeta(h, 'property', 'og:title', c.title);
+    h = setMeta(h, 'property', 'og:description', c.desc);
+    h = h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, jsonLd(id));
+    h = h.replace(/(<h1[^>]*>)[\s\S]*?(<\/h1>)/, `$1Custom cakes in <em>${BRANCHES[id].name}</em>$2`);
+    h = h.replace(/(<p class="lead[^"]*"[^>]*>)[\s\S]*?(<\/p>)/, `$1${c.lead}$2`);
+    h = h.replace(/<!-- branch-visit -->[\s\S]*?<!-- \/branch-visit -->\s*/, '');
+    const heroEnd = h.indexOf('</section>', h.indexOf('<section class="hero')) + '</section>'.length;
+    h = h.slice(0, heroEnd) + '\n\n        ' + branchVisit(id) + h.slice(heroEnd);
+    return rebase(h, P);
+};
 
-    if (page === 'gallery') {
-        html = swap(html, '<nav class="chips" aria-label="Gallery categories">', '</nav>', chipsHTML());
-        html = swap(html, '<div class="container" data-filter-root>', '\\n        </div>\\n\\n        <section class="section section--blush">',
-            `<div class="container" data-filter-root>${CATEGORIES.map(groupHTML).join('')}\n        </div>\n\n        <section class="section section--blush">`);
-        if (!html.includes('js/see-more.js')) html = html.replace('<script src="js/filter.js" defer></script>', '<script src="js/filter.js" defer></script>\n    <script src="js/see-more.js" defer></script>');
-        html = html.replace(/baby showers, milestones, treats and custom designs/g, 'milestones, custom designs and corporate treats');
-    }
-    if (page === 'index') {
-        html = swap(html, '<div class="cat-grid" data-reveal-group>', '\\n                </div>\\n            </div>', `<div class="cat-grid" data-reveal-group>${cardsHTML()}</div>\n            </div>`);
-        html = swap(html, '<div class="hero-visual hero-in" style="--i:2">', '</div>\\n            </div>\\n        </section>', `${heroHTML()}\n            </div>\n        </section>`);
-    }
-    html = html.replace(/baby showers, milestones, treats and custom designs/g, 'milestones, custom designs and corporate treats');
-    await writeFile(file, html);
-    console.log('updated', `${page}.html`);
+/* ---------- build ---------- */
+const sourceIndex = await read('index.html');
+const waWidget = balancedDiv(sourceIndex, /<div class="wa">/) || '';
+
+async function buildPage(page, html) {
+    const P = page.prefix || '';
+    html = swap(html, '<header class="site-header">', '</header>', headerHTML(page, P));
+    html = /<!-- crumbs -->/.test(html) ? swap(html, '<!-- crumbs -->', '<!-- /crumbs -->', crumbsHTML(page, P)) : html.replace('</header>', `</header>\n    ${crumbsHTML(page, P)}`);
+    html = html.replace(/<footer class="site-footer[^>]*>[\s\S]*?<\/footer>/, footerHTML(P));
+    html = html.replace(/<!-- wa-widget -->/, waWidget);
+    html = html.replace(/(<link rel="preload" href="[^"]*fonts\/[^>]*>\s*)+/, FONT_PRELOADS(P) + '\n    ');
+    html = html.replace(/(<link rel="stylesheet" href="[^"]*css\/[a-z.\-]+\.css">\s*)+/, `<link rel="stylesheet" href="${P}css/site.min.css">\n    `);
+    if (page.url && !page.noindex) html = setCanonical(html, page.url);
+    if (page.noindex) { html = html.replace(/<link rel="canonical"[^>]*>\s*/, '').replace(/<meta property="og:url"[^>]*>\s*/, ''); html = setMeta(html, 'name', 'robots', 'noindex'); }
+    html = html.replace(/\s*<script src="[^"]*js\/[a-z\-]+\.js" defer><\/script>/g, '').replace(/\s*<!-- scripts -->[\s\S]*?<!-- \/scripts -->/, '');
+    html = html.replace('</body>', `    ${scriptsHTML(page, P)}\n</body>`);
+    await write(page.file, html);
+    console.log('built', page.file);
 }
+
+for (const page of PAGES) {
+    let html = await read(page.file);
+    if (page.key === 'gallery') {
+        html = swap(html, '<nav class="chips" aria-label="Gallery categories">', '</nav>', chipsHTML());
+        html = swap(html, '<div class="container" data-filter-root>', '\\n        </div>\\n\\n        <section class="section', `<div class="container" data-filter-root>${visibleCategories().map(groupHTML).join('')}\n        </div>\n\n        <section class="section`);
+        html = html.replace(/baby showers, milestones, treats and custom designs/g, 'bento sets, cupcakes, milestones and corporate treats');
+    }
+    if (page.key === 'index') {
+        html = swap(html, '<div class="cat-grid">', '\\n                </div>\\n            </div>', `<div class="cat-grid">${cardsHTML()}</div>\n            </div>`);
+        html = swap(html, '<div class="hero-visual hero-in" style="--i:2">', '</div>\\n            </div>\\n        </section>', `${heroHTML()}\n            </div>\n        </section>`);
+        html = swap(html, '<!-- hero-preload -->', '<!-- /hero-preload -->', `<!-- hero-preload -->\n    ${HERO_PRELOAD}\n    <!-- /hero-preload -->`);
+    }
+    if (page.key === 'index' || page.key === 'about') html = swap(html, '<!-- reviews:start -->', '<!-- reviews:end -->', `<!-- reviews:start -->${reviewsHTML(page.key === 'about' ? REVIEWS : REVIEWS.filter((r) => r.home))}<!-- reviews:end -->`);
+    await buildPage(page, html);
+}
+const builtIndex = await read('index.html');
+for (const page of BRANCH_PAGES) await buildPage(page, deriveBranch(builtIndex, page.branch));
+
+/* js/branch-config.js, sitemap.xml, robots.txt */
+await write('js/branch-config.js', `/* Generated by scripts/build-site.mjs from scripts/site-data.mjs (BRANCHES). Edit the data file, then run npm run site. */\nwindow.BRANCH_CONFIG = ${JSON.stringify(BRANCHES, null, 2)};\n`);
+const urls = ['/', '/nakuru/', '/nyeri/', '/gallery', '/about', '/blog', '/contact', '/privacy', '/terms'];
+await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+console.log('done');

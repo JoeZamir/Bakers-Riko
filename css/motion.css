@@ -1,118 +1,45 @@
 /* ==========================================================================
-   MOTION: load animation, scroll reveal, hero float, marquee, keyframes.
    Reveal is progressive: elements stay visible unless JS adds .js to <html>.
    ========================================================================== */
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(1.25rem);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
+@keyframes rise { from { opacity: 0; transform: translateY(1.25rem); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-hero { from { transform: translateY(1rem); } } /* no opacity: keeps the hero visible for LCP */
 @keyframes float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-0.8deg);
-  }
-  50% {
-    transform: translateY(-0.9rem) rotate(0.8deg);
-  }
+    0%, 100% { transform: translateY(0) rotate(-0.8deg); }
+    50% { transform: translateY(-0.9rem) rotate(0.8deg); }
 }
 @keyframes float-shadow {
-  0%,
-  100% {
-    transform: translateX(-50%) scaleX(1);
-    opacity: 1;
-  }
-  50% {
-    transform: translateX(-50%) scaleX(0.82);
-    opacity: 0.6;
-  }
+    0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 1; }
+    50% { transform: translateX(-50%) scaleX(0.82); opacity: 0.6; }
 }
-@keyframes ticker {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes wa-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  70%,
-  100% {
-    transform: scale(1.7);
-    opacity: 0;
-  }
-}
+@keyframes ticker { to { transform: translateX(-50%); } }
+@keyframes wa-ring { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(1.7); opacity: 0; } }
 
 /* Page load: hero copy staggers in */
-.hero-in {
-  animation: rise var(--dur-slow) var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 110ms);
-}
+.hero-in { animation: rise-hero var(--dur-slow) var(--ease) both; animation-delay: calc(var(--i, 0) * 110ms); }
 
 /* Scroll reveal (set by js/reveal.js) */
 .js [data-reveal] {
-  opacity: 0;
-  transform: translateY(1.5rem);
-  transition:
-    opacity var(--dur-slow) var(--ease),
-    transform var(--dur-slow) var(--ease);
-  transition-delay: calc(var(--i, 0) * 90ms);
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease);
+    transition-delay: calc(var(--i, 0) * 90ms);
 }
-.js [data-reveal="fade"] {
-  transform: none;
-}
+.js [data-reveal="fade"] { transform: none; }
 .js [data-reveal="image"] {
-  opacity: 1;
-  transform: none;
-  clip-path: inset(0 99.9% 0 0);
-  transition: clip-path 1.2s var(--ease);
-  transition-delay: calc(var(--i, 0) * 90ms);
+    opacity: 1;
+    transform: none;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1.2s var(--ease);
+    transition-delay: calc(var(--i, 0) * 90ms);
 }
-.js [data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
-  clip-path: inset(0 0 0 0);
-}
+.js [data-reveal].is-visible { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
 
 /* Marquee */
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: ticker 36s linear infinite;
-}
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-  }
-  .js [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-    clip-path: none !important;
-  }
-  .marquee-track {
-    width: auto;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .marquee-group[aria-hidden="true"] {
-    display: none;
-  }
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+    .js [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }

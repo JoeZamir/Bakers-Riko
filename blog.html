@@ -8,7 +8,7 @@
     <!-- SEO: edit the values below. Title 50-60 characters, description 150-160 characters. -->
     <title>Recipes & Baking Tips | Bakers Riko Journal</title>
     <meta name="description" content="Cake recipes and baking tips from Bakers Riko in Nakuru. Learn how to order a custom cake, pick a size and keep it fresh.">
-    <link rel="canonical" href="https://bakersriko.com/blog.html">
+    <link rel="canonical" href="https://bakersrikobakes.netlify.app/blog">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#fdfaf5">
     <meta name="author" content="Bakers Riko">
@@ -19,10 +19,10 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Bakers Riko">
     <meta property="og:locale" content="en_KE">
-    <meta property="og:url" content="https://bakersriko.com/blog.html">
+    <meta property="og:url" content="https://bakersrikobakes.netlify.app/blog">
     <meta property="og:title" content="Recipes & Baking Tips | Bakers Riko Journal">
     <meta property="og:description" content="Cake recipes and baking tips from Bakers Riko in Nakuru. Learn how to order a custom cake, pick a size and keep it fresh.">
-    <meta property="og:image" content="https://bakersriko.com/assets/images/og-cover.jpg">
+    <meta property="og:image" content="https://bakersrikobakes.netlify.app/assets/images/og-cover.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Bakers Riko, pure oven love. Custom cakes in Nakuru.">
@@ -31,26 +31,21 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Recipes & Baking Tips | Bakers Riko Journal">
     <meta name="twitter:description" content="Cake recipes and baking tips from Bakers Riko in Nakuru. Learn how to order a custom cake, pick a size and keep it fresh.">
-    <meta name="twitter:image" content="https://bakersriko.com/assets/images/og-cover.jpg">
+    <meta name="twitter:image" content="https://bakersrikobakes.netlify.app/assets/images/og-cover.jpg">
 
     <link rel="icon" href="assets/images/brand/favicon.png" type="image/png">
     <link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/cormorant-garamond-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/tokens.css">
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/sections.css">
-    <link rel="stylesheet" href="css/pages.css">
-    <link rel="stylesheet" href="css/modal.css">
-    <link rel="stylesheet" href="css/motion.css">
-    <link rel="stylesheet" href="css/responsive.css">
-</head>
+    <link rel="stylesheet" href="css/site.min.css">
+    </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
         <div class="container header-inner">
-            <a class="brand" href="index.html" aria-label="Bakers Riko, home"><span class="brand-bakers">Bakers</span><span class="brand-riko">Riko</span></a>
-            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span>Menu</span><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+            <a class="brand" href="index.html" aria-label="Bakers Riko, home"><img class="brand-logo" src="assets/images/brand/logo-144.webp" srcset="assets/images/brand/logo-96.webp 96w, assets/images/brand/logo-144.webp 144w, assets/images/brand/logo-192.webp 192w, assets/images/brand/logo-288.webp 288w" sizes="(min-width: 1440px) 5.5rem, 4.5rem" alt="Bakers Riko" width="700" height="528"></a>
+            <div class="branch-switch" role="group" aria-label="Choose your branch"><a href="nakuru/" data-branch-pick="nakuru" aria-current="false">Nakuru</a><a href="nyeri/" data-branch-pick="nyeri" aria-current="false">Nyeri</a></div>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span>Menu</span><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
             <nav id="site-nav" class="site-nav" aria-label="Main">
                 <ul class="nav-list">
                     <li><div class="nav-row"><a class="nav-link" href="index.html">Home</a></div></li>
@@ -58,32 +53,39 @@
                         <div class="nav-row"><a class="nav-link" href="gallery.html">Gallery</a><button class="sub-toggle" type="button" aria-expanded="false" aria-controls="sub-gallery" aria-label="Gallery categories"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                         <ul class="sub-list" id="sub-gallery">
                             <li><a href="gallery.html#all">All work</a></li>
-                            <li><a href="gallery.html#weddings">Weddings</a></li>
+                            <li class="sub-parent">
+                                    <div class="nav-row"><a href="gallery.html#weddings">Weddings</a><button class="sub-toggle sub-toggle--nested" type="button" aria-expanded="false" aria-controls="flyout-weddings" aria-label="Weddings groups"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+                                    <ul class="sub-flyout" id="flyout-weddings">
+                                        <li><a href="gallery.html#weddings-wedding-cakes">Wedding cakes</a></li>
+                                        <li><a href="gallery.html#weddings-bride-to-be">Bride to be</a></li>
+                                    </ul>
+                                </li>
                             <li class="sub-parent">
                                     <div class="nav-row"><a href="gallery.html#birthdays">Birthdays</a><button class="sub-toggle sub-toggle--nested" type="button" aria-expanded="false" aria-controls="flyout-birthdays" aria-label="Birthdays groups"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                                     <ul class="sub-flyout" id="flyout-birthdays">
                                         <li><a href="gallery.html#birthdays-women">For women</a></li>
-                                        <li><a href="gallery.html#birthdays-men">For men</a></li>
                                         <li><a href="gallery.html#birthdays-girls">For girls</a></li>
                                         <li><a href="gallery.html#birthdays-boys">For boys</a></li>
+                                    </ul>
+                                </li>
+                            <li><a href="gallery.html#bento">Bento sets</a></li>
+                            <li><a href="gallery.html#cupcakes">Cupcakes</a></li>
+                            <li class="sub-parent">
+                                    <div class="nav-row"><a href="gallery.html#celebrations">Celebrations</a><button class="sub-toggle sub-toggle--nested" type="button" aria-expanded="false" aria-controls="flyout-celebrations" aria-label="Celebrations groups"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+                                    <ul class="sub-flyout" id="flyout-celebrations">
+                                        <li><a href="gallery.html#celebrations-fathers-day">Father's day</a></li>
                                     </ul>
                                 </li>
                             <li class="sub-parent">
                                     <div class="nav-row"><a href="gallery.html#milestones">Milestones</a><button class="sub-toggle sub-toggle--nested" type="button" aria-expanded="false" aria-controls="flyout-milestones" aria-label="Milestones groups"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                                     <ul class="sub-flyout" id="flyout-milestones">
-                                        <li><a href="gallery.html#milestones-anniversaries">Anniversaries</a></li>
                                         <li><a href="gallery.html#milestones-graduations">Graduations</a></li>
-                                        <li><a href="gallery.html#milestones-promotions">Promotions</a></li>
-                                        <li><a href="gallery.html#milestones-achievements">Achievements</a></li>
-                                        <li><a href="gallery.html#milestones-retirements">Retirements</a></li>
                                     </ul>
                                 </li>
-                            <li><a href="gallery.html#custom">Custom and themed</a></li>
                             <li class="sub-parent">
                                     <div class="nav-row"><a href="gallery.html#corporate">Corporate</a><button class="sub-toggle sub-toggle--nested" type="button" aria-expanded="false" aria-controls="flyout-corporate" aria-label="Corporate groups"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                                     <ul class="sub-flyout" id="flyout-corporate">
                                         <li><a href="gallery.html#corporate-events">Events</a></li>
-                                        <li><a href="gallery.html#corporate-treats">Treats</a></li>
                                         <li><a href="gallery.html#corporate-branded">Branded cakes</a></li>
                                     </ul>
                                 </li>
@@ -103,10 +105,12 @@
             <a class="btn btn--primary header-cta" href="contact.html#order">Order a cake</a>
         </div>
     </header>
+    <!-- crumbs -->
+    <nav class="crumbs" aria-label="Breadcrumb"><div class="container crumbs-inner"><a class="crumbs-home" href="index.html" aria-label="Home"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5h4v5h4.5V10"/></svg></a><ol class="crumbs-list"><li><a href="blog.html" aria-current="page">Blog</a></li></ol></div></nav>
+    <!-- /crumbs -->
     <main id="main">
         <section class="page-hero">
             <div class="container">
-                <p class="eyebrow hero-in">The journal</p>
                 <h1 class="hero-in" style="--i:1">Recipes and <em>baking tips</em></h1>
                 <p class="lead hero-in" style="--i:2">Written down properly and shared slowly. The first posts are on the way.</p>
             </div>
@@ -124,52 +128,64 @@
 
         <div class="container" data-filter-root>
             <section class="group" id="recipes" data-group="recipes">
-                <div class="group-head"><h2 data-reveal>Recipes</h2><p data-reveal>Our flavours, written down with weights and steps.</p></div>
+                <div class="group-head"><h2>Recipes</h2><p>Our flavours, written down with weights and steps.</p></div>
                 <div class="post-grid">
-                        <article class="post-card" data-reveal>
+                        <article class="post-card">
+                            <a class="post-link" href="#">
                             <div class="post-media"><img src="assets/images/blog/recipe-1.jpg" alt="" width="800" height="600" loading="lazy"><span class="badge">Coming soon</span></div>
                             <h3>Orange cake</h3>
                             <p>One of our top three flavours. Full recipe with weights and steps.</p>
+                        </a>
                         </article>
-                        <article class="post-card" data-reveal>
+                        <article class="post-card">
+                            <a class="post-link" href="#">
                             <div class="post-media"><img src="assets/images/blog/recipe-2.jpg" alt="" width="800" height="600" loading="lazy"><span class="badge">Coming soon</span></div>
                             <h3>Lemon cake</h3>
                             <p>Bright, moist and not too sweet, with a lemon curd filling.</p>
+                        </a>
                         </article>
-                        <article class="post-card" data-reveal>
+                        <article class="post-card">
+                            <a class="post-link" href="#">
                             <div class="post-media"><img src="assets/images/blog/recipe-3.jpg" alt="" width="800" height="600" loading="lazy"><span class="badge">Coming soon</span></div>
                             <h3>Spice cake</h3>
                             <p>Warm spices and a soft crumb. Recipe coming soon.</p>
+                        </a>
                         </article>
                 </div>
             </section>
             <section class="group" id="tips" data-group="tips">
-                <div class="group-head"><h2 data-reveal>Baking tips</h2><p data-reveal>Practical advice for ordering, serving and storing cake.</p></div>
+                <div class="group-head"><h2>Baking tips</h2><p>Practical advice for ordering, serving and storing cake.</p></div>
                 <div class="post-grid">
-                        <article class="post-card" data-reveal>
+                        <article class="post-card">
+                            <a class="post-link" href="#">
                             <div class="post-media"><img src="assets/images/blog/tip-1.jpg" alt="" width="800" height="600" loading="lazy"><span class="badge">Coming soon</span></div>
                             <h3>How to send inspiration for a custom cake</h3>
                             <p>What to include so we can quote you quickly and get the design right.</p>
+                        </a>
                         </article>
-                        <article class="post-card" data-reveal>
+                        <article class="post-card">
+                            <a class="post-link" href="#">
                             <div class="post-media"><img src="assets/images/blog/tip-2.jpg" alt="" width="800" height="600" loading="lazy"><span class="badge">Coming soon</span></div>
                             <h3>Choosing a cake size for your guests</h3>
                             <p>A simple guide to how much cake you need.</p>
+                        </a>
                         </article>
-                        <article class="post-card" data-reveal>
+                        <article class="post-card">
+                            <a class="post-link" href="#">
                             <div class="post-media"><img src="assets/images/blog/tip-3.jpg" alt="" width="800" height="600" loading="lazy"><span class="badge">Coming soon</span></div>
                             <h3>Keeping your cake fresh until the party</h3>
                             <p>Storage, transport and slicing, in plain steps.</p>
+                        </a>
                         </article>
                 </div>
             </section>
         </div>
 
-        <section class="section section--blush">
+        <section class="section section--paper">
             <div class="container cta-band">
-                <h2 data-reveal>Want a cake <em>of your own?</em></h2>
-                <p class="lead" data-reveal>Send us your idea and we will quote you.</p>
-                <div class="hero-actions" data-reveal>
+                <h2>Want a cake <em>of your own?</em></h2>
+                <p class="lead">Send us your idea and we will quote you.</p>
+                <div class="hero-actions">
                     <a class="btn btn--primary" href="contact.html#order">Start an order<svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                     <a class="btn btn--ghost" href="gallery.html">See the gallery</a>
                 </div>
@@ -181,17 +197,20 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <a href="index.html" aria-label="Bakers Riko, home"><img class="footer-logo" src="assets/images/brand/logo-dark.png" alt="Bakers Riko" width="720" height="548" loading="lazy"></a>
+                    <a href="index.html" aria-label="Bakers Riko, home"><picture>
+                        <source media="(max-width: 767px)" srcset="assets/images/brand/logo-wide-480.webp 480w, assets/images/brand/logo-wide-720.webp 720w, assets/images/brand/logo-wide-960.webp 960w, assets/images/brand/logo-wide-1280.webp 1280w" sizes="calc(100vw - 2.5rem)">
+                        <img class="footer-logo" src="assets/images/brand/logo-dark-320.webp" srcset="assets/images/brand/logo-dark-160.webp 160w, assets/images/brand/logo-dark-240.webp 240w, assets/images/brand/logo-dark-320.webp 320w, assets/images/brand/logo-dark-480.webp 480w" sizes="(min-width: 1200px) 12.5rem, (min-width: 1024px) 11rem, 10rem" alt="Bakers Riko" width="700" height="528" loading="lazy">
+                    </picture></a>
                     <div>
                         <h2>Let's bake something <em>memorable</em> together.</h2>
-                        <p>A bakery in Nakuru, Kenya. Tell us the idea and we will make it real.</p>
+                        <p>Home bakery in Nakuru and Nyeri. Tell us your idea and we will make it real.</p>
                     </div>
                 </div>
                 <div class="footer-col footer-col--contact">
                     <h3>Visit or order</h3>
                     <div class="branches">
                         <div class="branch">
-                            <p class="branch-name">Nakuru</p>
+                            <p class="branch-name">Nakuru <abbr class="branch-tag" title="Headquarters">HQ</abbr></p>
                             <address>Tumsifu, near Mawanga</address>
                             <a href="https://wa.me/254735351218?text=Hi%20Bakers%20Riko%2C%20I%20would%20like%20to%20order%20a%20cake." target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>0735 351 218</a>
                         </div>
@@ -221,10 +240,10 @@
                             <li><a href="https://pinterest.com/bakersriko" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg>Pinterest</a></li>
                     </ul>
                 </div>
-            </div>
-            <div class="footer-end">
-                <p>&copy; 2026 Bakers Riko. Pure oven love.</p>
-                <p class="design-credit" style="text-transform: lowercase;">Designed by <a href="" style="text-decoration: underline; color:oklch(0.535 0.158 254); text-transform: uppercase;">Zamtex</a></p>
+                <div class="footer-end">
+                    <p>&copy; 2026 Bakers Riko. Pure oven love.</p>
+                    <nav aria-label="Legal"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms and conditions</a></nav>
+                </div>
             </div>
         </div>
     </footer>
@@ -256,10 +275,13 @@ I will send my inspiration photo here.</textarea>
         </div>
         <button class="wa-toggle" type="button" aria-expanded="false" aria-controls="wa-panel" aria-label="Chat on WhatsApp"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></button>
     </div>
-
+    <!-- scripts -->
+    <script src="js/branch-config.js" defer></script>
+    <script src="js/location-manager.js" defer></script>
     <script src="js/nav.js" defer></script>
-    <script src="js/reveal.js" defer></script>
+    <script src="js/breadcrumbs.js" defer></script>
     <script src="js/whatsapp.js" defer></script>
     <script src="js/filter.js" defer></script>
+    <!-- /scripts -->
 </body>
 </html>

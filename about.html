@@ -8,7 +8,7 @@
     <!-- SEO: edit the values below. Title 50-60 characters, description 150-160 characters. -->
     <title>About Bakers Riko | A Family Bakery in Nakuru and Nyeri</title>
     <meta name="description" content="Meet the family behind Bakers Riko, a family-owned home bakery in Nakuru and Nyeri making moist, personal custom cakes at fair prices.">
-    <link rel="canonical" href="https://bakersriko.com/about.html">
+    <link rel="canonical" href="https://bakersrikobakes.netlify.app/about">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#fdfaf5">
     <meta name="author" content="Bakers Riko">
@@ -19,10 +19,10 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Bakers Riko">
     <meta property="og:locale" content="en_KE">
-    <meta property="og:url" content="https://bakersriko.com/about.html">
+    <meta property="og:url" content="https://bakersrikobakes.netlify.app/about">
     <meta property="og:title" content="About Bakers Riko | A Family Bakery in Nakuru and Nyeri">
     <meta property="og:description" content="Meet the family behind Bakers Riko, a family-owned home bakery in Nakuru and Nyeri making moist, personal custom cakes at fair prices.">
-    <meta property="og:image" content="https://bakersriko.com/assets/images/og-cover.jpg">
+    <meta property="og:image" content="https://bakersrikobakes.netlify.app/assets/images/og-cover.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Bakers Riko, pure oven love. Custom cakes in Nakuru.">
@@ -31,26 +31,21 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="About Bakers Riko | A Family Bakery in Nakuru and Nyeri">
     <meta name="twitter:description" content="Meet the family behind Bakers Riko, a family-owned home bakery in Nakuru and Nyeri making moist, personal custom cakes at fair prices.">
-    <meta name="twitter:image" content="https://bakersriko.com/assets/images/og-cover.jpg">
+    <meta name="twitter:image" content="https://bakersrikobakes.netlify.app/assets/images/og-cover.jpg">
 
     <link rel="icon" href="assets/images/brand/favicon.png" type="image/png">
     <link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/cormorant-garamond-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/tokens.css">
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/sections.css">
-    <link rel="stylesheet" href="css/pages.css">
-    <link rel="stylesheet" href="css/modal.css">
-    <link rel="stylesheet" href="css/motion.css">
-    <link rel="stylesheet" href="css/responsive.css">
-</head>
+    <link rel="stylesheet" href="css/site.min.css">
+    </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
         <div class="container header-inner">
-            <a class="brand" href="index.html" aria-label="Bakers Riko, home"><span class="brand-bakers">Bakers</span><span class="brand-riko">Riko</span></a>
-            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span>Menu</span><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+            <a class="brand" href="index.html" aria-label="Bakers Riko, home"><img class="brand-logo" src="assets/images/brand/logo-144.webp" srcset="assets/images/brand/logo-96.webp 96w, assets/images/brand/logo-144.webp 144w, assets/images/brand/logo-192.webp 192w, assets/images/brand/logo-288.webp 288w" sizes="(min-width: 1440px) 5.5rem, 4.5rem" alt="Bakers Riko" width="700" height="528"></a>
+            <div class="branch-switch" role="group" aria-label="Choose your branch"><a href="nakuru/" data-branch-pick="nakuru" aria-current="false">Nakuru</a><a href="nyeri/" data-branch-pick="nyeri" aria-current="false">Nyeri</a></div>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span>Menu</span><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
             <nav id="site-nav" class="site-nav" aria-label="Main">
                 <ul class="nav-list">
                     <li><div class="nav-row"><a class="nav-link" href="index.html">Home</a></div></li>
@@ -58,32 +53,39 @@
                         <div class="nav-row"><a class="nav-link" href="gallery.html">Gallery</a><button class="sub-toggle" type="button" aria-expanded="false" aria-controls="sub-gallery" aria-label="Gallery categories"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                         <ul class="sub-list" id="sub-gallery">
                             <li><a href="gallery.html#all">All work</a></li>
-                            <li><a href="gallery.html#weddings">Weddings</a></li>
+                            <li class="sub-parent">
+                                    <div class="nav-row"><a href="gallery.html#weddings">Weddings</a><button class="sub-toggle sub-toggle--nested" type="button" aria-expanded="false" aria-controls="flyout-weddings" aria-label="Weddings groups"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+                                    <ul class="sub-flyout" id="flyout-weddings">
+                                        <li><a href="gallery.html#weddings-wedding-cakes">Wedding cakes</a></li>
+                                        <li><a href="gallery.html#weddings-bride-to-be">Bride to be</a></li>
+                                    </ul>
+                                </li>
                             <li class="sub-parent">
                                     <div class="nav-row"><a href="gallery.html#birthdays">Birthdays</a><button class="sub-toggle sub-toggle--nested" type="button" aria-expanded="false" aria-controls="flyout-birthdays" aria-label="Birthdays groups"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                                     <ul class="sub-flyout" id="flyout-birthdays">
                                         <li><a href="gallery.html#birthdays-women">For women</a></li>
-                                        <li><a href="gallery.html#birthdays-men">For men</a></li>
                                         <li><a href="gallery.html#birthdays-girls">For girls</a></li>
                                         <li><a href="gallery.html#birthdays-boys">For boys</a></li>
+                                    </ul>
+                                </li>
+                            <li><a href="gallery.html#bento">Bento sets</a></li>
+                            <li><a href="gallery.html#cupcakes">Cupcakes</a></li>
+                            <li class="sub-parent">
+                                    <div class="nav-row"><a href="gallery.html#celebrations">Celebrations</a><button class="sub-toggle sub-toggle--nested" type="button" aria-expanded="false" aria-controls="flyout-celebrations" aria-label="Celebrations groups"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+                                    <ul class="sub-flyout" id="flyout-celebrations">
+                                        <li><a href="gallery.html#celebrations-fathers-day">Father's day</a></li>
                                     </ul>
                                 </li>
                             <li class="sub-parent">
                                     <div class="nav-row"><a href="gallery.html#milestones">Milestones</a><button class="sub-toggle sub-toggle--nested" type="button" aria-expanded="false" aria-controls="flyout-milestones" aria-label="Milestones groups"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                                     <ul class="sub-flyout" id="flyout-milestones">
-                                        <li><a href="gallery.html#milestones-anniversaries">Anniversaries</a></li>
                                         <li><a href="gallery.html#milestones-graduations">Graduations</a></li>
-                                        <li><a href="gallery.html#milestones-promotions">Promotions</a></li>
-                                        <li><a href="gallery.html#milestones-achievements">Achievements</a></li>
-                                        <li><a href="gallery.html#milestones-retirements">Retirements</a></li>
                                     </ul>
                                 </li>
-                            <li><a href="gallery.html#custom">Custom and themed</a></li>
                             <li class="sub-parent">
                                     <div class="nav-row"><a href="gallery.html#corporate">Corporate</a><button class="sub-toggle sub-toggle--nested" type="button" aria-expanded="false" aria-controls="flyout-corporate" aria-label="Corporate groups"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                                     <ul class="sub-flyout" id="flyout-corporate">
                                         <li><a href="gallery.html#corporate-events">Events</a></li>
-                                        <li><a href="gallery.html#corporate-treats">Treats</a></li>
                                         <li><a href="gallery.html#corporate-branded">Branded cakes</a></li>
                                     </ul>
                                 </li>
@@ -103,108 +105,143 @@
             <a class="btn btn--primary header-cta" href="contact.html#order">Order a cake</a>
         </div>
     </header>
+    <!-- crumbs -->
+    <nav class="crumbs" aria-label="Breadcrumb"><div class="container crumbs-inner"><a class="crumbs-home" href="index.html" aria-label="Home"><svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5h4v5h4.5V10"/></svg></a><ol class="crumbs-list"><li><a href="about.html" aria-current="page">About</a></li></ol></div></nav>
+    <!-- /crumbs -->
     <main id="main">
         <section class="page-hero">
             <div class="container">
-                <p class="eyebrow hero-in">Our story</p>
-                <h1 class="hero-in" style="--i:1">A family bakery, <em>baked with love</em></h1>
-                <p class="lead hero-in" style="--i:2">Bakers Riko is a family-owned home bakery in Nakuru and Nyeri, where every cake is made to order.</p>
+                <h1 class="hero-in">A family bakery, <em>baked with love</em></h1>
+                <p class="lead hero-in" style="--i:1">Bakers Riko is a family-run bakery with two kitchens, in Nakuru and Nyeri. Custom homemade cakes, cupcakes and muffins, baked with love and a pinch of magic.</p>
             </div>
         </section>
 
-        <section class="section section--paper">
-            <div class="container about-split">
-                <div class="arch" data-reveal="image"><img src="assets/images/brand/baker.webp" alt="The head baker at Bakers Riko" width="640" height="800"></div>
-                <div>
-                    <p class="eyebrow" data-reveal>The head baker</p>
-                    <div class="prose" data-reveal-group>
-                        <p data-reveal>I always felt I wanted to create art through cakes. In 2017 I started practising, learning from YouTube channels one cake at a time, and here we are.</p>
-                        <p data-reveal>Baking runs in the family too. I later found out that my maternal grandmother baked all the time. How amazing is that?</p>
-                        <p data-reveal>People sometimes ask, <strong>"Are you really the baker?"</strong> I am. These days I just say I'm the head baker.</p>
-                    </div>
+        <section class="section section--paper" id="team" data-crumb="The team">
+            <div class="container team">
+                <div class="section-head">
+                    <h2>The people <em>behind your cake</em></h2>
+                </div>
+                <div class="team-grid">
+                    <article class="person person--lead">
+                        <img src="assets/images/brand/faith-540.webp" srcset="assets/images/brand/faith-320.webp 320w, assets/images/brand/faith-480.webp 480w, assets/images/brand/faith-540.webp 540w" sizes="(min-width: 1024px) 28rem, min(22rem, calc(100vw - 2.5rem))" alt="Faith, CEO of Bakers Riko, smiling in her kitchen" width="540" height="675" loading="lazy">
+                        <div class="person-text">
+                            <h3>Faith</h3>
+                            <p class="role">CEO and the face of Bakers Riko</p>
+                            <p>Faith leads the family business. Both kitchens grew from her welcome: the feeling that a cake from Bakers Riko comes from people who care about yours.</p>
+                        </div>
+                    </article>
+                    <article class="person">
+                        <img src="assets/images/brand/baker-480.webp" srcset="assets/images/brand/baker-320.webp 320w, assets/images/brand/baker-480.webp 480w, assets/images/brand/baker.webp 640w" sizes="(min-width: 1024px) 14rem, 40vw" alt="Liz, head baker and owner of Bakers Riko Nakuru" width="640" height="800" loading="lazy">
+                        <div class="person-text">
+                            <h3>Liz</h3>
+                            <p class="role">Head baker and owner, Nakuru</p>
+                            <p>Liz taught herself to bake from video tutorials, starting in 2017. Her grandmother baked all the time too, so the oven was always part of the family story.</p>
+                            <a class="text-link" href="nakuru/">Visit the Nakuru branch<svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                        </div>
+                    </article>
+                    <article class="person">
+                        <img src="assets/images/brand/stella-480.webp" srcset="assets/images/brand/stella-320.webp 320w, assets/images/brand/stella-480.webp 480w, assets/images/brand/stella-640.webp 640w" sizes="(min-width: 1024px) 14rem, 40vw" alt="Stella Nyokabi, owner and head baker of Bakers Riko Nyeri" width="480" height="600" loading="lazy">
+                        <div class="person-text">
+                            <h3>Stella Nyokabi</h3>
+                            <p class="role">Owner and head baker, Nyeri</p>
+                            <p>Stella runs our Old Batian kitchen in Nyeri, bringing the same quality and the same pinch of magic to every order there.</p>
+                            <a class="text-link" href="nyeri/">Visit the Nyeri branch<svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                        </div>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <section class="section">
+        <section class="section" id="story" data-crumb="Our story">
             <div class="container">
-                <figure class="pull-quote" data-reveal>
-                    <blockquote>A friend trusted me with my first wedding cake. I was still building my confidence, and delivering as agreed, even going beyond, is still my proudest moment.</blockquote>
-                    <cite>The head baker</cite>
+                <figure class="pull-quote">
+                    <blockquote>A friend trusted me with her wedding cake while I was still finding my confidence. Delivering what I promised, and a little more, is still the moment I am proudest of.</blockquote>
+                    <cite>Liz, head baker, Nakuru</cite>
                 </figure>
             </div>
         </section>
 
-        <section class="section section--blush" id="family">
-            <div class="container about-split">
-                <!-- PHOTO PLACEHOLDER: replace the letter block with <img src="assets/images/brand/faith.webp"> when Faith's photo arrives -->
-                <div class="arch arch--blank" data-reveal="image" role="img" aria-label="Photo of Faith, coming soon"><span aria-hidden="true">F</span></div>
-                <div>
-                    <p class="eyebrow" data-reveal>The family behind it</p>
-                    <h2 data-reveal>Led by <em>Faith,</em> our CEO</h2>
-                    <div class="prose" data-reveal-group>
-                        <p data-reveal>Bakers Riko is a family business. Faith leads it as CEO, and the family bakes from two locations so more people can enjoy a cake made with care.</p>
-                    </div>
-                    <div class="branch-grid" data-reveal-group>
-                        <div class="branch-card" data-reveal>
-                            <svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10zM12 12.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/></svg>
-                            <div>
-                                <h3>Nakuru</h3>
-                                <p>Tumsifu, near Mawanga</p>
-                                <a class="text-link" href="https://wa.me/254735351218?text=Hi%20Bakers%20Riko%2C%20I%20would%20like%20to%20order%20a%20cake." target="_blank" rel="noopener noreferrer">WhatsApp 0735 351 218</a>
-                            </div>
+        <section class="section section--paper" id="believe" data-crumb="What we believe">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Three things <em>we bake by</em></h2>
+                </div>
+                <div class="beliefs">
+                    <div class="belief"><h3>Quality that fits your budget</h3><p>Beautiful cakes should not strain your wallet. We use quality ingredients and keep prices fair.</p></div>
+                    <div class="belief"><h3>Moist, never too sugary</h3><p>People who have tasted our cakes talk about the crumb first. Soft, moist and gently sweet.</p></div>
+                    <div class="belief"><h3>Designs made personal</h3><p>Our designs are not copies of what is all over the internet. We add something of the person receiving the cake.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="branches" data-crumb="Our branches">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Two kitchens, <em>one family</em></h2>
+                    <p class="lead">Each branch takes its own orders and has its own payment account, so message the one you will collect from.</p>
+                </div>
+                <div class="branch-grid">
+                    <div class="branch-card">
+                        <div>
+                            <h3>Nakuru <abbr class="branch-tag" title="Headquarters">HQ</abbr></h3>
+                            <p>Tumsifu, near Mawanga</p>
+                            <a class="text-link" href="https://wa.me/254735351218?text=Hi%20Bakers%20Riko%2C%20I%20would%20like%20to%20order%20a%20cake." target="_blank" rel="noopener noreferrer">WhatsApp 0735 351 218</a>
                         </div>
-                        <div class="branch-card" data-reveal>
-                            <svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10zM12 12.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/></svg>
-                            <div>
-                                <h3>Nyeri</h3>
-                                <p>Old Batian, Nyeri</p>
-                                <a class="text-link" href="https://wa.me/254725730884?text=Hi%20Bakers%20Riko%2C%20I%20would%20like%20to%20order%20a%20cake." target="_blank" rel="noopener noreferrer">WhatsApp 0725 730 884</a>
-                            </div>
+                    </div>
+                    <div class="branch-card">
+                        <div>
+                            <h3>Nyeri</h3>
+                            <p>Old Batian, Nyeri</p>
+                            <a class="text-link" href="https://wa.me/254725730884?text=Hi%20Bakers%20Riko%2C%20I%20would%20like%20to%20order%20a%20cake." target="_blank" rel="noopener noreferrer">WhatsApp 0725 730 884</a>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="section">
+        <section class="section section--paper" id="testimonials" data-crumb="Reviews">
             <div class="container">
                 <div class="section-head">
-                    <p class="eyebrow" data-reveal>What we believe</p>
-                    <h2 data-reveal>Three things <em>we bake by</em></h2>
+                    <h2>What our <em>customers</em> say about us</h2>
                 </div>
-                <div class="beliefs" data-reveal-group>
-                    <div class="belief" data-reveal><h3>Quality, without the price tag</h3><p>Quality should not mean breaking the bank. We use quality ingredients and keep prices fair.</p></div>
-                    <div class="belief" data-reveal><h3>Moist, never too sugary</h3><p>Everyone who has tasted our cakes can tell you how moist they are, and how they are not overly sweet.</p></div>
-                    <div class="belief" data-reveal><h3>Designs made personal</h3><p>Our designs do not look like other cakes on the internet. We add elements of the person receiving the cake.</p></div>
+                <div class="quotes quotes--grid" tabindex="0" role="region" aria-label="Customer reviews">
+                    <!-- reviews:start -->
+                    <figure class="quote">
+                        <div class="stars" role="img" aria-label="5 out of 5 stars"></div>
+                        <blockquote>What I ordered is what I got...the most beautiful cake to ever exist honestly!!! Thank you so much bakersriko.</blockquote>
+                        <figcaption>Jynette Danielles</figcaption>
+                    </figure>
+                    <figure class="quote">
+                        <div class="stars" role="img" aria-label="5 out of 5 stars"></div>
+                        <blockquote>Everyone loved how yummy &amp; well balanced the cakes were. Thank you so much Bakers Riko for delivering on time &amp; being very professional while at it. We definitely recommend you.</blockquote>
+                        <figcaption>Upper Gilgil Water Resource Users</figcaption>
+                    </figure>
+                    <figure class="quote">
+                        <div class="stars" role="img" aria-label="5 out of 5 stars"></div>
+                        <blockquote>The cake was amazing!! It was a short notice order and she did an excellent job. We even got free cupcakes on the side. We truly enjoyed the cake.</blockquote>
+                        <figcaption>Dr. Karimi Ngeera</figcaption>
+                    </figure>
+                    <figure class="quote">
+                        <div class="stars" role="img" aria-label="5 out of 5 stars"></div>
+                        <blockquote>I love a creative approach to everyday things and Bakers Riko sure do scratch that itch everytime I make an order. Delicious and exquisite pastries every time.</blockquote>
+                        <figcaption>J.K Waweru</figcaption>
+                    </figure>
+                    <figure class="quote">
+                        <div class="stars" role="img" aria-label="5 out of 5 stars"></div>
+                        <blockquote>I loved the service given and the cakes are so moist, wooow! I loved it.</blockquote>
+                        <figcaption>Kipngetich Eric Ko</figcaption>
+                    </figure>
+                <!-- reviews:end -->
                 </div>
             </div>
         </section>
+
 
         <section class="section section--paper">
-            <div class="container">
-                <div class="section-head">
-                    <p class="eyebrow" data-reveal>Who we bake for</p>
-                    <h2 data-reveal>Every kind of <em>celebration</em></h2>
-                    <p class="lead" data-reveal style="margin-top: var(--s-4)">Weddings are the most intense, but they are the ones we love the most.</p>
-                </div>
-                <ul class="occasion-list" data-reveal-group>
-                    <li data-reveal>Birthdays</li>
-                    <li data-reveal class="is-favourite">Weddings</li>
-                    <li data-reveal>Baby showers</li>
-                    <li data-reveal>Graduations</li>
-                    <li data-reveal>Anniversaries</li>
-                    <li data-reveal>Corporate events</li>
-                    <li data-reveal>Everyday treats</li>
-                </ul>
-            </div>
-        </section>
-
-        <section class="section section--blush">
             <div class="container cta-band">
-                <h2 data-reveal>Let's make your <em>cake.</em></h2>
-                <p class="lead" data-reveal>Tell us the occasion and send an inspiration photo. We will take it from there.</p>
-                <div class="hero-actions" data-reveal>
+                <h2>Let's make your <em>cake.</em></h2>
+                <p class="lead">Tell us the occasion and send an inspiration photo. We will take it from there.</p>
+                <div class="hero-actions">
                     <a class="btn btn--primary" href="contact.html#order">Start an order<svg class="icon icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                     <a class="btn btn--ghost" href="gallery.html">See the gallery</a>
                 </div>
@@ -216,17 +253,20 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <a href="index.html" aria-label="Bakers Riko, home"><img class="footer-logo" src="assets/images/brand/logo-dark.png" alt="Bakers Riko" width="720" height="548" loading="lazy"></a>
+                    <a href="index.html" aria-label="Bakers Riko, home"><picture>
+                        <source media="(max-width: 767px)" srcset="assets/images/brand/logo-wide-480.webp 480w, assets/images/brand/logo-wide-720.webp 720w, assets/images/brand/logo-wide-960.webp 960w, assets/images/brand/logo-wide-1280.webp 1280w" sizes="calc(100vw - 2.5rem)">
+                        <img class="footer-logo" src="assets/images/brand/logo-dark-320.webp" srcset="assets/images/brand/logo-dark-160.webp 160w, assets/images/brand/logo-dark-240.webp 240w, assets/images/brand/logo-dark-320.webp 320w, assets/images/brand/logo-dark-480.webp 480w" sizes="(min-width: 1200px) 12.5rem, (min-width: 1024px) 11rem, 10rem" alt="Bakers Riko" width="700" height="528" loading="lazy">
+                    </picture></a>
                     <div>
                         <h2>Let's bake something <em>memorable</em> together.</h2>
-                        <p>A bakery in Nakuru, Kenya. Tell us the idea and we will make it real.</p>
+                        <p>Home bakery in Nakuru and Nyeri. Tell us your idea and we will make it real.</p>
                     </div>
                 </div>
                 <div class="footer-col footer-col--contact">
                     <h3>Visit or order</h3>
                     <div class="branches">
                         <div class="branch">
-                            <p class="branch-name">Nakuru</p>
+                            <p class="branch-name">Nakuru <abbr class="branch-tag" title="Headquarters">HQ</abbr></p>
                             <address>Tumsifu, near Mawanga</address>
                             <a href="https://wa.me/254735351218?text=Hi%20Bakers%20Riko%2C%20I%20would%20like%20to%20order%20a%20cake." target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>0735 351 218</a>
                         </div>
@@ -256,10 +296,10 @@
                             <li><a href="https://pinterest.com/bakersriko" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg>Pinterest</a></li>
                     </ul>
                 </div>
-            </div>
-            <div class="footer-end">
-                <p>&copy; 2026 Bakers Riko. Pure oven love.</p>
-                <p class="design-credit" style="text-transform: lowercase;">Designed by <a href="" style="text-decoration: underline; color:oklch(0.535 0.158 254); text-transform: uppercase;">Zamtex</a></p>
+                <div class="footer-end">
+                    <p>&copy; 2026 Bakers Riko. Pure oven love.</p>
+                    <nav aria-label="Legal"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms and conditions</a></nav>
+                </div>
             </div>
         </div>
     </footer>
@@ -291,9 +331,12 @@ I will send my inspiration photo here.</textarea>
         </div>
         <button class="wa-toggle" type="button" aria-expanded="false" aria-controls="wa-panel" aria-label="Chat on WhatsApp"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></button>
     </div>
-
+    <!-- scripts -->
+    <script src="js/branch-config.js" defer></script>
+    <script src="js/location-manager.js" defer></script>
     <script src="js/nav.js" defer></script>
-    <script src="js/reveal.js" defer></script>
+    <script src="js/breadcrumbs.js" defer></script>
     <script src="js/whatsapp.js" defer></script>
+    <!-- /scripts -->
 </body>
 </html>
