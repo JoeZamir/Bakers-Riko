@@ -16,7 +16,7 @@
   const made = dialog.querySelector("[data-m-made]");
   const order = dialog.querySelector("[data-m-order]");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const OPEN_EASE = "cubic-bezier(0.16, 1, 0.3, 1)"; // decelerate on arrival
+  const OPEN_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
   const CLOSE_EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
 
   let state = "closed"; // closed | opening | open | closing
@@ -25,7 +25,6 @@
   let running = [];
   let currentTitle = "";
 
-  // Cache preloaded large images so each URL is only fetched once
   const preloaded = new Set();
   function preloadLarge(shot) {
     const src = shot?.dataset.large;
@@ -35,11 +34,10 @@
     loader.src = src;
   }
 
-  function fill(shot, thumbSrc) {
+  function fill(shot, thumbSrc, hasThumbPixels) {
     const d = shot.dataset;
     currentTitle = d.title;
-    // Show cached thumbnail immediately so there is zero blank flash or 0-width box
-    img.src = thumbSrc || d.large;
+    img.src = hasThumbPixels && thumbSrc ? thumbSrc : d.large;
     img.alt = shot.querySelector("img").alt;
     tag.textContent = d.tag;
     title.textContent = d.title;
@@ -62,8 +60,7 @@
     );
     meta.hidden = !meta.children.length;
 
-    // Decode high-res image in the background without blocking animation
-    if (d.large && d.large !== thumbSrc) {
+    if (d.large && img.src !== d.large) {
       const loader = new Image();
       loader.src = d.large;
       loader
@@ -77,7 +74,6 @@
     }
   }
 
-  /* Pure: the transform that maps rect `to` onto rect `from` (both share the photo's aspect ratio) */
   const between = (from, to) =>
     `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`;
 
@@ -125,25 +121,16 @@
     origin = shot;
 
     const thumb = tileImage();
-
-    // 1. If a lazy thumbnail hasn't finished loading yet, wait for it so the ghost isn't blank
-    if (thumb && !thumb.complete) {
-      try {
-        await thumb.decode();
-      } catch {
-        /* proceed with fallback */
-      }
-      if (state !== "opening") return;
-    }
-
+    const hasThumbPixels = Boolean(
+      thumb && thumb.complete && thumb.naturalWidth > 0,
+    );
     const thumbSrc = thumb ? thumb.currentSrc || thumb.src : "";
 
-    // 2. Lock page scroll FIRST so desktop scrollbar removal shifts the grid before we measure
+    // Lock scroll first so desktop scrollbar shift settles before measuring `from`
     document.body.classList.add("is-locked");
     const from = thumb ? thumb.getBoundingClientRect() : null;
 
-    // 3. Populate content and open modal
-    fill(shot, thumbSrc);
+    fill(shot, thumbSrc, hasThumbPixels);
     dialog.classList.add("is-opening");
     dialog.showModal();
     panel.scrollTop = 0;
@@ -151,15 +138,20 @@
 
     const to = img.getBoundingClientRect();
 
-    // Fallback if reduced motion or either image has no layout dimensions
-    if (reduced.matches || !from || !from.width || !to.width) {
+    // If reduced motion or thumbnail isn't ready yet, show modal immediately without flying a blank box
+    if (
+      reduced.matches ||
+      !hasThumbPixels ||
+      !from ||
+      !from.width ||
+      !to.width
+    ) {
       cleanupFlight();
       dialog.classList.add("is-shown");
       state = "open";
       return;
     }
 
-    // 4. Launch flight immediately on next frame
     ghost = makeGhost(thumbSrc, to);
     thumb.style.visibility = "hidden";
 
@@ -210,12 +202,11 @@
 
     if (reduced.matches || !t) return done();
 
-    // Measure BEFORE removing .is-shown or altering visibility
     const from = img.getBoundingClientRect();
     const to = t.getBoundingClientRect();
+    const hasImgPixels = img.complete && img.naturalWidth > 0;
 
-    // Guard against 0-width elements (prevents scale(Infinity))
-    if (!from.width || !to.width) return done();
+    if (!hasImgPixels || !from.width || !to.width) return done();
 
     cleanupFlight();
     ghost = makeGhost(img.currentSrc || img.src, from);
@@ -246,7 +237,6 @@
     done();
   }
 
-  // Start fetching data-large on hover or initial touch before click fires
   document.addEventListener(
     "pointerover",
     (e) => {
