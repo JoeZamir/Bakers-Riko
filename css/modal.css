@@ -5,84 +5,246 @@
    ========================================================================== */
 
 .cake-modal {
-    position: fixed;
-    width: 100%; max-width: none; max-height: 92dvh;
-    margin: auto 0 0; padding: 0;
-    border: 0; background: transparent; color: var(--ink);
-    overflow: visible;
+  position: fixed;
+  width: 100%;
+  max-width: none;
+  max-height: 92dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
 }
-.cake-modal[open] { display: block; }
-.cake-modal::backdrop { background: color-mix(in oklch, var(--ink) 55%, transparent); opacity: 0; transition: opacity 260ms ease; }
-.cake-modal.is-shown::backdrop { opacity: 1; }
+.cake-modal[open] {
+  display: block;
+}
+.cake-modal::backdrop {
+  background: color-mix(in oklch, var(--ink) 55%, transparent);
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+.cake-modal.is-shown::backdrop {
+  opacity: 1;
+}
 .cake-modal-panel {
-    position: relative; display: flex; flex-direction: column;
-    max-height: 92dvh; overflow: hidden; overscroll-behavior: contain;
-    background: var(--paper); border-radius: var(--r-lg) var(--r-lg) 0 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 92dvh;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
 }
 /* The photo that flies between the tile and the modal */
-.cake-flight { position: fixed; z-index: 4; margin: 0; transform-origin: 0 0; object-fit: cover; background: #fdfaf3; pointer-events: none; will-change: transform; }
-.cake-modal.is-opening .cake-modal-media img { visibility: hidden; }
+.cake-flight {
+  position: fixed;
+  z-index: 4;
+  margin: 0;
+  transform-origin: 0 0;
+  object-fit: cover;
+  background: #fdfaf3;
+  pointer-events: none;
+  will-change: transform;
+}
+.cake-modal.is-opening .cake-modal-media img {
+  visibility: hidden;
+}
 
 .cake-modal-close {
-    position: absolute; top: var(--s-3); right: var(--s-3); z-index: 2;
-    display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
-    border-radius: 50%;
-    background: color-mix(in oklch, var(--paper) 92%, transparent);
-    color: var(--ink);
-    box-shadow: 0 6px 18px -6px color-mix(in oklch, var(--ink) 45%, transparent);
-    transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-base) var(--ease);
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--paper) 92%, transparent);
+  color: var(--ink);
+  box-shadow: 0 6px 18px -6px color-mix(in oklch, var(--ink) 45%, transparent);
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast),
+    transform var(--dur-base) var(--ease);
 }
-.cake-modal-close:hover { background: var(--ink); color: var(--cream); transform: rotate(90deg); }
+.cake-modal-close:hover {
+  background: var(--ink);
+  color: var(--cream);
+  transform: rotate(90deg);
+}
 
-.cake-modal-media { flex: none; display: grid; place-items: center; width: 100%; background: #fdfaf3; }
-.cake-modal-media img { width: auto; height: auto; max-width: 100%; max-height: 46dvh; aspect-ratio: 980 / 1232; }
+.cake-modal-media {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  background: #fdfaf3;
+}
+.cake-modal-media img {
+  width: auto;
+  height: auto;
+  height: 46dvh;
+  max-width: 100%;
+  max-height: 46dvh;
+  aspect-ratio: 980 / 1232;
+  object-fit: contain;
+}
 
-.cake-modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--s-5) var(--gutter) calc(var(--s-5) + env(safe-area-inset-bottom)); }
-.cake-modal-tag { margin: 0 0 var(--s-3); font-size: var(--fs-small); color: var(--text-soft); }
-.cake-modal h2 { font-size: calc(var(--fs-h3) * 1.2); font-style: italic; line-height: 1.05; margin-bottom: var(--s-2); }
-.cake-modal-meta { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-4); }
-.cake-modal-meta li { display: inline-flex; align-items: baseline; gap: var(--s-2); padding: var(--s-1) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-pill); font-size: var(--fs-small); }
-.cake-modal-meta li span { font-size: var(--fs-label); font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cobalt); }
-.cake-modal-desc { color: var(--text-soft); font-size: var(--fs-body); line-height: 1.55; }
-.cake-modal-made { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--line); font-size: var(--fs-small); color: var(--text-soft); }
-.cake-modal .btn { width: 100%; margin-top: var(--s-5); }
+.cake-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-5) var(--gutter)
+    calc(var(--s-5) + env(safe-area-inset-bottom));
+}
+.cake-modal-tag {
+  margin: 0 0 var(--s-3);
+  font-size: var(--fs-small);
+  color: var(--text-soft);
+}
+.cake-modal h2 {
+  font-size: calc(var(--fs-h3) * 1.2);
+  font-style: italic;
+  line-height: 1.05;
+  margin-bottom: var(--s-2);
+}
+.cake-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-4);
+}
+.cake-modal-meta li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+}
+.cake-modal-meta li span {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+.cake-modal-desc {
+  color: var(--text-soft);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+.cake-modal-made {
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-small);
+  color: var(--text-soft);
+}
+.cake-modal .btn {
+  width: 100%;
+  margin-top: var(--s-5);
+}
 
 /* Gallery thumbnails are buttons */
-.shot { position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in; text-align: left; }
-.shot::after {
-    content: ""; position: absolute; right: var(--s-2); bottom: var(--s-2);
-    width: 2rem; height: 2rem; border-radius: 50%;
-    background:
-        linear-gradient(var(--ink), var(--ink)) center / 0.75rem 1.5px no-repeat,
-        linear-gradient(var(--ink), var(--ink)) center / 1.5px 0.75rem no-repeat,
-        color-mix(in oklch, var(--paper) 90%, transparent);
-    transition: transform var(--dur-base) var(--ease);
+.shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+  text-align: left;
 }
-.shot:hover::after, .shot:focus-visible::after { transform: scale(1.12) rotate(90deg); }
-
+.shot::after {
+  content: "";
+  position: absolute;
+  right: var(--s-2);
+  bottom: var(--s-2);
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 0.75rem 1.5px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center / 1.5px 0.75rem no-repeat,
+    color-mix(in oklch, var(--paper) 90%, transparent);
+  transition: transform var(--dur-base) var(--ease);
+}
+.shot:hover::after,
+.shot:focus-visible::after {
+  transform: scale(1.12) rotate(90deg);
+}
 
 @media (min-width: 600px) {
-    .cake-modal .btn { width: auto; }
+  .cake-modal .btn {
+    width: auto;
+  }
 }
 @media (min-width: 768px) {
-    .cake-modal { margin: auto; max-width: 34rem; max-height: 90dvh; }
-    .cake-modal-panel { max-height: 90dvh; border-radius: var(--r-lg); }
-    .cake-modal-body { padding: var(--s-6); }
+  .cake-modal {
+    margin: auto;
+    max-width: 34rem;
+    max-height: 90dvh;
+  }
+  .cake-modal-panel {
+    max-height: 90dvh;
+    border-radius: var(--r-lg);
+  }
+  .cake-modal-body {
+    padding: var(--s-6);
+  }
 }
 @media (min-width: 1024px) {
-    .cake-modal { max-width: 36rem; }
-    .cake-modal-media img { max-height: 52dvh; }
+  .cake-modal {
+    max-width: 36rem;
+  }
+  .cake-modal-media img {
+    height: 52dvh;
+    max-height: 52dvh;
+  }
 }
-@media (min-width: 1200px) { .cake-modal { max-width: 38rem; } }
+@media (min-width: 1200px) {
+  .cake-modal {
+    max-width: 38rem;
+  }
+}
 
 /* Short landscape screens (480x320 and similar): image beside the text */
 @media (orientation: landscape) and (max-height: 520px) {
-    .cake-modal { margin: auto; max-width: min(42rem, 94vw); max-height: 94dvh; }
-    .cake-modal-panel { flex-direction: row; max-height: 94dvh; border-radius: var(--r-lg); }
-    .cake-modal-media { width: 42%; }
-    .cake-modal-media img { max-height: 90dvh; }
-    .cake-modal-body { padding: var(--s-4); }
-    .cake-modal-tag { margin: 0 0 var(--s-3); font-size: var(--fs-small); color: var(--text-soft); }
-    .cake-modal h2 { font-size: 1.5rem; }
-    .cake-modal .btn { width: 100%; margin-top: var(--s-3); }
+  .cake-modal {
+    margin: auto;
+    max-width: min(42rem, 94vw);
+    max-height: 94dvh;
+  }
+  .cake-modal-panel {
+    flex-direction: row;
+    max-height: 94dvh;
+    border-radius: var(--r-lg);
+  }
+  .cake-modal-media {
+    width: 42%;
+  }
+  .cake-modal-media img {
+    height: 90dvh;
+    max-height: 90dvh;
+  }
+  .cake-modal-body {
+    padding: var(--s-4);
+  }
+  .cake-modal-tag {
+    margin: 0 0 var(--s-3);
+    font-size: var(--fs-small);
+    color: var(--text-soft);
+  }
+  .cake-modal h2 {
+    font-size: 1.5rem;
+  }
+  .cake-modal .btn {
+    width: 100%;
+    margin-top: var(--s-3);
+  }
 }

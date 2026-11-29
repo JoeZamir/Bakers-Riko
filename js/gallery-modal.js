@@ -38,7 +38,7 @@
   function fill(shot, thumbSrc) {
     const d = shot.dataset;
     currentTitle = d.title;
-    // Show cached thumbnail immediately so there is zero blank flash
+    // Show cached thumbnail immediately so there is zero blank flash or 0-width box
     img.src = thumbSrc || d.large;
     img.alt = shot.querySelector("img").alt;
     tag.textContent = d.tag;
@@ -92,7 +92,6 @@
       top: `${rect.top}px`,
       width: `${rect.width}px`,
       height: `${rect.height}px`,
-      willChange: "transform",
     });
     dialog.append(el);
     return el;
@@ -110,15 +109,14 @@
 
   const tileImage = () => origin && origin.querySelector("img");
 
-  const restoreImages = () => {
+  const cleanupFlight = () => {
     if (ghost) {
       ghost.remove();
       ghost = null;
     }
-    img.style.visibility = "";
     const t = tileImage();
     if (t) t.style.visibility = "";
-    dialog.classList.remove("is-opening", "is-shown");
+    dialog.classList.remove("is-opening");
   };
 
   async function open(shot) {
@@ -126,7 +124,7 @@
     state = "opening";
     origin = shot;
 
-    // 1. Read DOM geometry BEFORE mutating classes or opening the dialog
+    // 1. Read tile geometry BEFORE mutating classes or opening the dialog
     const thumb = tileImage();
     const thumbSrc = thumb ? thumb.currentSrc || thumb.src : "";
     const from = thumb ? thumb.getBoundingClientRect() : null;
@@ -139,18 +137,19 @@
     panel.scrollTop = 0;
     if (body) body.scrollTop = 0;
 
-    if (reduced.matches || !from) {
-      restoreImages();
+    const to = img.getBoundingClientRect();
+
+    // Fallback if reduced motion or either image has no layout dimensions yet
+    if (reduced.matches || !from || !from.width || !to.width) {
+      cleanupFlight();
       dialog.classList.add("is-shown");
       state = "open";
       return;
     }
 
-    // 3. Measure destination and launch flight immediately on next frame
-    const to = img.getBoundingClientRect();
+    // 3. Launch flight immediately on next frame (CSS .is-opening hides .cake-modal-media img)
     ghost = makeGhost(thumbSrc, to);
     thumb.style.visibility = "hidden";
-    img.style.visibility = "hidden";
 
     requestAnimationFrame(() => dialog.classList.add("is-shown"));
 
@@ -176,7 +175,7 @@
       return;
     }
     if (state !== "opening") return;
-    restoreImages();
+    cleanupFlight();
     dialog.classList.add("is-shown");
     running = [];
     state = "open";
@@ -185,22 +184,29 @@
   async function close(afterClose) {
     if (state === "closed" || state === "closing") return;
     cancelRunning();
-    restoreImages();
     state = "closing";
+
     const t = tileImage();
     const done = () => {
-      restoreImages();
+      cleanupFlight();
       cancelRunning();
+      dialog.classList.remove("is-shown");
       dialog.close();
       state = "closed";
       if (afterClose) afterClose();
     };
+
     if (reduced.matches || !t) return done();
 
+    // Measure BEFORE removing .is-shown or altering visibility
     const from = img.getBoundingClientRect();
     const to = t.getBoundingClientRect();
+
+    // Guard against 0-width elements (prevents scale(Infinity))
+    if (!from.width || !to.width) return done();
+
+    cleanupFlight();
     ghost = makeGhost(img.currentSrc || img.src, from);
-    img.style.visibility = "hidden";
     t.style.visibility = "hidden";
     dialog.classList.remove("is-shown");
     dialog.classList.add("is-opening");
@@ -270,7 +276,8 @@
     document.body.classList.remove("is-locked");
     if (state !== "closed") {
       cancelRunning();
-      restoreImages();
+      cleanupFlight();
+      dialog.classList.remove("is-shown");
       state = "closed";
     }
   });
