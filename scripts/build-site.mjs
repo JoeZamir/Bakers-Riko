@@ -162,7 +162,7 @@ const groupHTML = (c) => {
                     ${shots(mine, c.label)}
                 </section>`;
     const chips = [`<a class="chip" href="#${c.id}" data-sub-chip="${c.id}" aria-current="false">All ${c.label.toLowerCase()}</a>`,
-        ...c.subs.map((s) => `<a class="chip" href="#${c.id}-${s.id}" data-sub-chip="${c.id}-${s.id}" aria-current="false">${s.label}</a>`)].join('\n                        ');
+    ...c.subs.map((s) => `<a class="chip" href="#${c.id}-${s.id}" data-sub-chip="${c.id}-${s.id}" aria-current="false">${s.label}</a>`)].join('\n                        ');
     const subs = c.subs.map((s) => `
                     <div class="subgroup" id="${c.id}-${s.id}" data-subgroup="${s.id}" data-crumb="${s.label}">
                         <h3${REVEAL}>${s.label}</h3>
