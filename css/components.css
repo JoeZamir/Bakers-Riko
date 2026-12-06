@@ -404,3 +404,6 @@
 /* Header at 1024-1199: keep the order button on one line */
 .header-cta { white-space: nowrap; flex: none; }
 @media (min-width: 1024px) and (max-width: 1199px) { .nav-list { gap: var(--s-3); } .header-inner { gap: var(--s-3); } .branch-switch { margin-left: var(--s-3); } .header-cta { margin-left: var(--s-3); padding-inline: var(--s-4); } }
+
+/* Designer credit in the footer */
+.footer-credit { margin-top: var(--s-1); font-size: 0.6875rem; letter-spacing: 0.04em; text-transform: none; color: var(--text-on-dark-soft); }

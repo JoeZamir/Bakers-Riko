@@ -5,13 +5,16 @@
      - js/branch-config.js, sitemap.xml, robots.txt
    Everything else in the pages is left alone. */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { visibleCategories, PHOTOS, HERO_PHOTO, REVIEWS, BRANCHES, SITE_URL } from './site-data.mjs';
+import { visibleCategories, PHOTOS, HERO_PHOTO, REVIEWS, BRANCHES, SITE_URL, DESIGNER } from './site-data.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFile(path.join(ROOT, f), 'utf8');
 const write = async (f, s) => { await mkdir(path.dirname(path.join(ROOT, f)), { recursive: true }); await writeFile(path.join(ROOT, f), s); };
+/* If js/reveal.js exists (the scroll-reveal script), generated cards, tiles and reviews carry data-reveal and the script is loaded. Delete the file to switch it off. */
+const REVEAL = existsSync(path.join(ROOT, 'js/reveal.js')) ? ' data-reveal' : '';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const IMG = 'assets/images/gallery/';
 const BRAND = 'assets/images/brand/';
@@ -133,7 +136,10 @@ ${Object.entries(BRANCHES).map(([id, b]) => `                        <div class=
                 ${FOLLOW}
             </div>
             <div class="footer-end">
-                <p>&copy; 2026 Bakers Riko. Pure oven love.</p>
+                <div class="footer-meta">
+                    <p>&copy; 2026 Bakers Riko. Pure oven love.</p>
+                    <p class="footer-credit">Designed by <a href="${DESIGNER.url}" target="_blank" rel="noopener noreferrer">${DESIGNER.name}</a></p>
+                </div>
                 <nav aria-label="Legal"><a href="${P}privacy.html">Privacy policy</a><a href="${P}terms.html">Terms and conditions</a></nav>
             </div>
         </div>
@@ -143,12 +149,12 @@ ${Object.entries(BRANCHES).map(([id, b]) => `                        <div class=
 const srcset = (stem, P = '') => [360, 480, 640, 800, 980].map((w) => `${P}${IMG}${stem}-${w}.webp ${w}w`).join(', ');
 const SIZES = '(min-width: 1200px) 290px, (min-width: 768px) 30vw, (min-width: 360px) 46vw, 100vw';
 const shot = (p, tag) => `
-                        <button class="shot" type="button" data-tag="${esc(tag)}" data-title="${esc(p.title)}" data-flavour="" data-serves="" data-desc="${esc(p.desc)}" data-made="${MADE}" data-large="${IMG}${p.stem}-980.webp" data-srcset="${srcset(p.stem)}"><img src="${IMG}${p.stem}-800.webp" srcset="${srcset(p.stem)}" sizes="${SIZES}" alt="${esc(p.alt)}" width="980" height="1232" loading="lazy"></button>`;
+                        <button class="shot" type="button"${REVEAL} data-tag="${esc(tag)}" data-title="${esc(p.title)}" data-flavour="${esc(p.flavour || '')}" data-serves="${esc(p.serves || '')}" data-desc="${esc(p.desc)}" data-made="${esc(p.allergens ? `Contains ${p.allergens}. ${MADE}` : MADE)}" data-large="${IMG}${p.stem}-980.webp" data-srcset="${srcset(p.stem)}"><img src="${IMG}${p.stem}-800.webp" srcset="${srcset(p.stem)}" sizes="${SIZES}" alt="${esc(p.alt)}" width="980" height="1232" loading="lazy"></button>`;
 const shots = (items, tag) => `<div class="shots">${items.map((p) => shot(p, tag)).join('')}
                     </div>`;
 
 const groupHTML = (c) => {
-    const head = `<div class="group-head"><h2>${c.label}</h2><p>${c.blurb}</p></div>`;
+    const head = `<div class="group-head"><h2${REVEAL}>${c.label}</h2><p${REVEAL}>${c.blurb}</p></div>`;
     const mine = PHOTOS.filter((p) => p.group === c.id);
     if (!c.subs.length) return `
                 <section class="group" id="${c.id}" data-group="${c.id}" data-crumb="${c.label}">
@@ -156,10 +162,10 @@ const groupHTML = (c) => {
                     ${shots(mine, c.label)}
                 </section>`;
     const chips = [`<a class="chip" href="#${c.id}" data-sub-chip="${c.id}" aria-current="false">All ${c.label.toLowerCase()}</a>`,
-        ...c.subs.map((s) => `<a class="chip" href="#${c.id}-${s.id}" data-sub-chip="${c.id}-${s.id}" aria-current="false">${s.label}</a>`)].join('\n                        ');
+    ...c.subs.map((s) => `<a class="chip" href="#${c.id}-${s.id}" data-sub-chip="${c.id}-${s.id}" aria-current="false">${s.label}</a>`)].join('\n                        ');
     const subs = c.subs.map((s) => `
                     <div class="subgroup" id="${c.id}-${s.id}" data-subgroup="${s.id}" data-crumb="${s.label}">
-                        <h3>${s.label}</h3>
+                        <h3${REVEAL}>${s.label}</h3>
                         ${shots(mine.filter((p) => p.sub === s.id), `${c.label}: ${s.label.toLowerCase()}`)}
                     </div>`).join('');
     return `
@@ -177,18 +183,18 @@ ${visibleCategories().map((c) => `                    <a class="chip" href="#${c
 
 /* ---------- home and reviews ---------- */
 const cardsHTML = () => visibleCategories().filter((c) => c.home).map((c, i) => `
-                    <a class="cat-card" href="gallery.html#${c.id}">
+                    <a class="cat-card" href="gallery.html#${c.id}"${REVEAL}>
                         <div class="arch"><img src="${IMG}${c.cover}-800.webp" srcset="${srcset(c.cover)}" sizes="(min-width: 1200px) 380px, (min-width: 768px) 30vw, (min-width: 480px) 45vw, min(20rem, calc(100vw - 2.5rem))" alt="${esc(c.label)} cake by Bakers Riko" width="980" height="1232" loading="lazy"></div>
                         <span class="cat-num">${String(i + 1).padStart(2, '0')}</span>
                         <h3>${c.label}</h3>
                         <p>${c.homeLine}</p>
                     </a>`).join('') + '\n                ';
 const HERO_SIZES = '(min-width: 1200px) 520px, (min-width: 768px) 42vw, (min-width: 600px) 24rem, (min-width: 480px) 20rem, 18rem';
-const heroHTML = () => `<div class="hero-visual hero-in" style="--i:2">
+const heroHTML = () => `
                     <img class="hero-photo" src="${IMG}${HERO_PHOTO.stem}-800.webp" srcset="${srcset(HERO_PHOTO.stem)}" sizes="${HERO_SIZES}" alt="${esc(HERO_PHOTO.alt)}" width="980" height="1232" fetchpriority="high">
-                </div>`;
+                `;
 const reviewHTML = (r) => `
-                    <figure class="quote">
+                    <figure class="quote"${REVEAL}>
                         <div class="stars" role="img" aria-label="5 out of 5 stars"></div>
                         <blockquote>${esc(r.text).replace(/&quot;/g, '"')}</blockquote>
                         <figcaption>${esc(r.name)}</figcaption>
@@ -199,16 +205,45 @@ const reviewsHTML = (list) => list.map(reviewHTML).join('') + '\n               
 const FONT_PRELOADS = (P) => ['cormorant-garamond-latin-wght-normal', 'cormorant-garamond-latin-wght-italic', 'jost-latin-wght-normal']
     .map((f) => `<link rel="preload" href="${P}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n    ');
 const HERO_PRELOAD = `<link rel="preload" as="image" href="${IMG}${HERO_PHOTO.stem}-800.webp" imagesrcset="${srcset(HERO_PHOTO.stem)}" imagesizes="${HERO_SIZES}" fetchpriority="high">`;
-const CORE = ['branch-config', 'location-manager', 'nav', 'breadcrumbs', 'whatsapp'];
+const CORE = ['branch-config', 'location-manager', 'nav', 'breadcrumbs', 'whatsapp', ...(REVEAL ? ['reveal'] : [])];
+/* Script tags the build owns. It removes and re-adds only these, so any other script tag you add by hand is left alone. */
+const MANAGED = ['branch-config', 'location-manager', 'nav', 'breadcrumbs', 'whatsapp', 'reveal', 'filter', 'see-more', 'gallery-modal', 'select', 'order-form'];
 const scriptsHTML = (page, P) => `<!-- scripts -->
     ${[...CORE, ...page.scripts].map((s) => `<script src="${P}js/${s}.js" defer></script>`).join('\n    ')}
     <!-- /scripts -->`;
 
 /* ---------- helpers ---------- */
+let currentFile = '';
+const fail = (what, hint) => { throw new Error(`${currentFile}: ${what}. ${hint}`); };
+/* Between two comment markers, e.g. <!-- reviews:start --> ... <!-- reviews:end --> */
 const swap = (html, start, end, body) => {
     const re = new RegExp(`${start}[\\s\\S]*?${end}`);
-    if (!re.test(html)) throw new Error(`marker not found: ${start}`);
+    if (!re.test(html)) fail(`marker comment not found: ${start}`, `Put ${start.replace(/\\/g, '')} ... ${end.replace(/\\/g, '')} where the generated content belongs.`);
     return html.replace(re, () => body);
+};
+/* Replace what is INSIDE a <div> found by its opening tag. The opening tag keeps whatever attributes you gave it, and the closing tag is found by
+   counting nested divs, so spacing and extra attributes never matter. */
+const replaceInner = (html, openRe, inner, label) => {
+    const m = openRe.exec(html);
+    if (!m) fail(`cannot find ${label}`, `Looking for a tag matching ${openRe}. Keep its class name; other attributes are fine.`);
+    const start = m.index + m[0].length;
+    let depth = 1;
+    const re = /<div\b|<\/div>/g;
+    re.lastIndex = start;
+    for (let t; (t = re.exec(html));) {
+        depth += t[0] === '</div>' ? -1 : 1;
+        if (depth === 0) return html.slice(0, start) + inner + html.slice(t.index);
+    }
+    return fail(`the <div> for ${label} is never closed`, 'Check the HTML around it.');
+};
+/* Replace what is inside a non-div element (opening tag found by regex, closing tag given) */
+const replaceInnerTag = (html, openRe, closeTag, inner, label) => {
+    const m = openRe.exec(html);
+    if (!m) fail(`cannot find ${label}`, `Looking for a tag matching ${openRe}.`);
+    const start = m.index + m[0].length;
+    const end = html.indexOf(closeTag, start);
+    if (end < 0) fail(`${label} is never closed`, `Missing ${closeTag}.`);
+    return html.slice(0, start) + inner + html.slice(end);
 };
 const balancedDiv = (html, startRe) => {
     const m = startRe.exec(html); if (!m) return null;
@@ -302,11 +337,13 @@ const deriveBranch = (indexHtml, id) => {
 
 /* ---------- build ---------- */
 const sourceIndex = await read('index.html');
-const waWidget = balancedDiv(sourceIndex, /<div class="wa">/) || '';
+const waWidget = balancedDiv(sourceIndex, /<div\b[^>]*\bclass="wa"[^>]*>/) || '';
 
 async function buildPage(page, html) {
+    currentFile = page.file;
     const P = page.prefix || '';
-    html = swap(html, '<header class="site-header">', '</header>', headerHTML(page, P));
+    if (!/<header\b[^>]*\bclass="[^"]*\bsite-header\b[^"]*"[^>]*>[\s\S]*?<\/header>/.test(html)) fail('cannot find the header', 'Keep <header class="site-header"> ... </header>.');
+    html = html.replace(/<header\b[^>]*\bclass="[^"]*\bsite-header\b[^"]*"[^>]*>[\s\S]*?<\/header>/, () => headerHTML(page, P));
     html = /<!-- crumbs -->/.test(html) ? swap(html, '<!-- crumbs -->', '<!-- /crumbs -->', crumbsHTML(page, P)) : html.replace('</header>', `</header>\n    ${crumbsHTML(page, P)}`);
     html = html.replace(/<footer class="site-footer[^>]*>[\s\S]*?<\/footer>/, footerHTML(P));
     html = html.replace(/<!-- wa-widget -->/, waWidget);
@@ -314,22 +351,23 @@ async function buildPage(page, html) {
     html = html.replace(/(<link rel="stylesheet" href="[^"]*css\/[a-z.\-]+\.css">\s*)+/, `<link rel="stylesheet" href="${P}css/site.min.css">\n    `);
     if (page.url && !page.noindex) html = setCanonical(html, page.url);
     if (page.noindex) { html = html.replace(/<link rel="canonical"[^>]*>\s*/, '').replace(/<meta property="og:url"[^>]*>\s*/, ''); html = setMeta(html, 'name', 'robots', 'noindex'); }
-    html = html.replace(/\s*<script src="[^"]*js\/[a-z\-]+\.js" defer><\/script>/g, '').replace(/\s*<!-- scripts -->[\s\S]*?<!-- \/scripts -->/, '');
+    html = html.replace(new RegExp(`\\s*<script src="[^"]*js\\/(${MANAGED.join('|')})\\.js"[^>]*><\\/script>`, 'g'), '').replace(/\s*<!-- scripts -->[\s\S]*?<!-- \/scripts -->/, '');
     html = html.replace('</body>', `    ${scriptsHTML(page, P)}\n</body>`);
     await write(page.file, html);
     console.log('built', page.file);
 }
 
 for (const page of PAGES) {
+    currentFile = page.file;
     let html = await read(page.file);
     if (page.key === 'gallery') {
-        html = swap(html, '<nav class="chips" aria-label="Gallery categories">', '</nav>', chipsHTML());
-        html = swap(html, '<div class="container" data-filter-root>', '\\n        </div>\\n\\n        <section class="section', `<div class="container" data-filter-root>${visibleCategories().map(groupHTML).join('')}\n        </div>\n\n        <section class="section`);
+        html = replaceInnerTag(html, /<nav\b[^>]*aria-label="Gallery categories"[^>]*>/, '</nav>', chipsHTML().replace(/^<nav[^>]*>/, '').replace(/<\/nav>$/, ''), 'the gallery filter chips');
+        html = replaceInner(html, /<div\b[^>]*\bdata-filter-root\b[^>]*>/, visibleCategories().map(groupHTML).join('') + '\n        ', 'the gallery container (data-filter-root)');
         html = html.replace(/baby showers, milestones, treats and custom designs/g, 'bento sets, cupcakes, milestones and corporate treats');
     }
     if (page.key === 'index') {
-        html = swap(html, '<div class="cat-grid">', '\\n                </div>\\n            </div>', `<div class="cat-grid">${cardsHTML()}</div>\n            </div>`);
-        html = swap(html, '<div class="hero-visual hero-in" style="--i:2">', '</div>\\n            </div>\\n        </section>', `${heroHTML()}\n            </div>\n        </section>`);
+        html = replaceInner(html, /<div\b[^>]*\bclass="[^"]*\bcat-grid\b[^"]*"[^>]*>/, cardsHTML(), 'the home category grid (cat-grid)');
+        html = replaceInner(html, /<div\b[^>]*\bclass="[^"]*\bhero-visual\b[^"]*"[^>]*>/, heroHTML(), 'the hero photo (hero-visual)');
         html = swap(html, '<!-- hero-preload -->', '<!-- /hero-preload -->', `<!-- hero-preload -->\n    ${HERO_PRELOAD}\n    <!-- /hero-preload -->`);
     }
     if (page.key === 'index' || page.key === 'about') html = swap(html, '<!-- reviews:start -->', '<!-- reviews:end -->', `<!-- reviews:start -->${reviewsHTML(page.key === 'about' ? REVIEWS : REVIEWS.filter((r) => r.home))}<!-- reviews:end -->`);
