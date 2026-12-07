@@ -1,0 +1,25 @@
+bash
+
+cd /home/claude/v3/bakers-riko && grep -n "swap(\|const swap\|balancedDiv\|replace(/<script src" scripts/build-site.mjs | cut -c1-170; echo ----V3 reveal placements; grep -o "data-reveal[a-z-]*" /tmp/v3orig/bakers-riko/scripts/build-site.mjs | sort | uniq -c; grep -n "data-reveal" /tmp/v3orig/bakers-riko/scripts/build-site.mjs | cut -c1-150 | head -12
+Output
+
+208:const swap = (html, start, end, body) => {
+213:const balancedDiv = (html, startRe) => {
+305:const waWidget = balancedDiv(sourceIndex, /<div class="wa">/) || '';
+309:    html = swap(html, '<header class="site-header">', '</header>', headerHTML(page, P));
+310:    html = /<!-- crumbs -->/.test(html) ? swap(html, '<!-- crumbs -->', '<!-- /crumbs -->', crumbsHTML(page, P)) : html.replace('</header>', `</header>\n    ${crumbsH
+326:        html = swap(html, '<nav class="chips" aria-label="Gallery categories">', '</nav>', chipsHTML());
+327:        html = swap(html, '<div class="container" data-filter-root>', '\\n        </div>\\n\\n        <section class="section', `<div class="container" data-filter-ro
+331:        html = swap(html, '<div class="cat-grid">', '\\n                </div>\\n            </div>', `<div class="cat-grid">${cardsHTML()}</div>\n            </div>`
+332:        html = swap(html, '<div class="hero-visual hero-in" style="--i:2">', '</div>\\n            </div>\\n        </section>', `${heroHTML()}\n            </div>\n
+333:        html = swap(html, '<!-- hero-preload -->', '<!-- /hero-preload -->', `<!-- hero-preload -->\n    ${HERO_PRELOAD}\n    <!-- /hero-preload -->`);
+335:    if (page.key === 'index' || page.key === 'about') html = swap(html, '<!-- reviews:start -->', '<!-- reviews:end -->', `<!-- reviews:start -->${reviewsHTML(page.ke
+----V3 reveal placements
+      6 data-reveal
+      2 data-reveal-group
+71:                        <button class="shot" type="button" data-reveal data-tag="${esc(tag)}" data-title="${esc(p.title)}" data-flavour="" data-ser
+77:    const head = `<div class="group-head"><h2 data-reveal>${c.label}</h2><p data-reveal>${c.blurb}</p></div>`;
+93:                        <h3 data-reveal>${s.label}</h3>
+113:                    <a class="cat-card" href="gallery.html#${c.id}" data-reveal>
+127:                    <figure class="quote" data-reveal>
+160:        html = swap(html, '<div class="cat-grid" data-reveal-group>', '\\n                </div>\\n            </div>', `<div class="cat-grid" dat

@@ -553,7 +553,6 @@
 }
 .person h3 {
   font-size: 1.75rem;
-  font-style: italic;
 }
 .person .role {
   margin: 0 0 var(--s-2);
