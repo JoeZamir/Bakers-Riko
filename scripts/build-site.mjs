@@ -19,7 +19,7 @@ import {
 } from "./site-data.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const read = (f) => readFile(path.join(ROOT, f), "utf8");
+const read = (file) => readFile(path.join(ROOT, file), "utf8");
 const write = async (f, s) => {
   await mkdir(path.dirname(path.join(ROOT, f)), { recursive: true });
   await writeFile(path.join(ROOT, f), s);
@@ -31,7 +31,7 @@ const REVEAL = existsSync(path.join(ROOT, "js/reveal.js"))
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 const IMG = "assets/images/gallery/";
 const BRAND = "assets/images/brand/";
-const MADE = "Quality ingredients, baked fresh to order.";
+const MADE = "Quality ingredients, made from scratch just for you.";
 const WA_ICON = await read("scripts/partials/whatsapp-icon.html");
 const FOLLOW = await read("scripts/partials/follow.html");
 const icon = (d) =>
@@ -42,65 +42,71 @@ const waLink = (branch, text) =>
 
 /* Pages. `prefix` turns the repeated markup's links into ../ (branch pages) or / (404, which Netlify serves at any depth). */
 const PAGES = [
-  { file: "index.html", key: "index", url: "/", trail: [], scripts: [] },
-  {
-    file: "gallery.html",
-    key: "gallery",
-    url: "/gallery",
-    trail: [{ label: "Gallery", href: "gallery.html" }],
-    scripts: ["filter", "see-more", "gallery-modal"],
-  },
-  {
-    file: "about.html",
-    key: "about",
-    url: "/about",
-    trail: [{ label: "About", href: "about.html" }],
-    scripts: [],
-  },
-  {
-    file: "blog.html",
-    key: "blog",
-    url: "/blog",
-    trail: [{ label: "Blog", href: "blog.html" }],
-    scripts: ["filter"],
-  },
-  {
-    file: "contact.html",
-    key: "contact",
-    url: "/contact",
-    trail: [{ label: "Contact", href: "contact.html" }],
-    scripts: ["select", "order-form"],
-  },
-  {
-    file: "privacy.html",
-    key: "privacy",
-    url: "/privacy",
-    trail: [{ label: "Privacy policy", href: "privacy.html" }],
-    scripts: [],
-  },
-  {
-    file: "terms.html",
-    key: "terms",
-    url: "/terms",
-    trail: [{ label: "Terms and conditions", href: "terms.html" }],
-    scripts: [],
-  },
-  {
-    file: "404.html",
-    key: "404",
-    prefix: "/",
-    noindex: true,
-    trail: [{ label: "Page not found" }],
-    scripts: [],
-  },
+    {
+        file: "index.html",
+        key: "index",
+        url: "/",
+        trail: [],
+        scripts: []
+    },
+    {
+        file: "gallery.html",
+        key: "gallery",
+        url: "/gallery",
+        trail: [{ label: "Gallery", href: "gallery.html" }],
+        scripts: ["filter", "see-more", "gallery-modal"],
+    },
+    {
+        file: "about.html",
+        key: "about",
+        url: "/about",
+        trail: [{ label: "About", href: "about.html" }],
+        scripts: [],
+    },
+    {
+        file: "blog.html",
+        key: "blog",
+        url: "/blog",
+        trail: [{ label: "Blog", href: "blog.html" }],
+        scripts: ["filter"],
+    },
+    {
+        file: "contact.html",
+        key: "contact",
+        url: "/contact",
+        trail: [{ label: "Contact", href: "contact.html" }],
+        scripts: ["select", "order-form"],
+    },
+    {
+        file: "privacy.html",
+        key: "privacy",
+        url: "/privacy",
+        trail: [{ label: "Privacy policy", href: "privacy.html" }],
+        scripts: [],
+    },
+    {
+        file: "terms.html",
+        key: "terms",
+        url: "/terms",
+        trail: [{ label: "Terms and conditions", href: "terms.html" }],
+        scripts: [],
+    },
+    {
+        file: "404.html",
+        key: "404",
+        prefix: "/",
+        noindex: true,
+        trail: [{ label: "Page not found" }],
+        scripts: [],
+    },
 ];
-const BRANCH_PAGES = ["nakuru", "nyeri"].map((b) => ({
-  file: `${b}/index.html`,
-  key: b,
-  branch: b,
-  url: `/${b}/`,
+const BRANCH_PAGES = ["nakuru", "nyeri"].map((branch) => ({
+  file: `${branch}/index.html`,
+  key: branch,
+  branch: branch,
+  url: `/${branch}/`,
   prefix: "../",
-  trail: [{ label: `${BRANCHES[b].name} branch`, href: `${b}/` }],
+  trail: [{ label: `${BRANCHES[branch].name} branch`, href: `${branch}/` }],
   scripts: [],
 }));
 
@@ -108,13 +114,13 @@ const BRANCH_PAGES = ["nakuru", "nyeri"].map((b) => ({
 const toggle = (id, label, extra = "") =>
   `<button class="sub-toggle${extra}" type="button" aria-expanded="false" aria-controls="${id}" aria-label="${label}">${CHEV}</button>`;
 
-const categoryItem = (c, P) =>
-  c.subs.length === 0
-    ? `<li><a href="${P}gallery.html#${c.id}">${c.label}</a></li>`
+const categoryItem = (category, P) =>
+  category.subs.length === 0
+    ? `<li><a href="${P}gallery.html#${category.id}">${category.label}</a></li>`
     : `<li class="sub-parent">
-                                    <div class="nav-row"><a href="${P}gallery.html#${c.id}">${c.label}</a>${toggle(`flyout-${c.id}`, `${c.label} groups`, " sub-toggle--nested")}</div>
-                                    <ul class="sub-flyout" id="flyout-${c.id}">
-${c.subs.map((s) => `                                        <li><a href="${P}gallery.html#${c.id}-${s.id}">${s.label}</a></li>`).join("\n")}
+                                    <div class="nav-row"><a href="${P}gallery.html#${category.id}">${category.label}</a>${toggle(`flyout-${category.id}`, `${category.label} groups`, " sub-toggle--nested")}</div>
+                                    <ul class="sub-flyout" id="flyout-${category.id}">
+${category.subs.map((s) => `                                        <li><a href="${P}gallery.html#${category.id}-${s.id}">${s.label}</a></li>`).join("\n")}
                                     </ul>
                                 </li>`;
 
@@ -135,7 +141,7 @@ const headerHTML = (page, P) => {
                         <ul class="sub-list" id="sub-gallery">
                             <li><a href="${P}gallery.html#all">All work</a></li>
                             ${visibleCategories()
-                              .map((c) => categoryItem(c, P))
+                              .map((category) => categoryItem(category, P))
                               .join("\n                            ")}
                         </ul>
                     </li>

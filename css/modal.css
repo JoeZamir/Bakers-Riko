@@ -107,7 +107,7 @@
 }
 .cake-modal h2 {
   font-size: calc(var(--fs-h3) * 1.2);
-  font-style: italic;
+  font-style:oblique;
   line-height: 1.05;
   margin-bottom: var(--s-2);
 }
